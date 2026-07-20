@@ -1,9 +1,45 @@
+# 依赖
 node_modules/
-dist/
-*.zip
-.DS_Store
-.trae/
-*.log
 
-# ONNX model files (large, do not commit; download separately)
+# 构建产物
+dist/
+
+# 打包发布产物（构建后生成的可加载扩展目录）
+SmartExtract-local-v2.0.0/
+
+# 旧版备份文件
+legacy-backup/
+
+# 图标生成临时工作目录
+tmp-icon/
+
+# 根目录下的时间戳备份/导出文件
+index_*.html
+
+# 压缩包
+*.zip
+
+# ONNX 模型文件（体积大，不提交；通过 scripts/fetch-models.ps1 单独下载）
 *.onnx
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# IDE
+.trae/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak

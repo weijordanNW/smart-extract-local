@@ -98,6 +98,91 @@
 
     .spin { animation: spin 1.5s linear infinite; }
 
+    /* ===== disclaimer (collapsible dropdown) =====
+       高度严格匹配标准按钮 (.action-btn / .get-url-btn 的 min-height: 40px) */
+    .disclaimer {
+      width: 95%;
+      margin-bottom: 12px;
+    }
+
+    .disclaimer-header {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-xs);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      white-space: nowrap;
+      box-sizing: border-box;
+      transition: transform var(--dur-1) var(--ease),
+                  box-shadow var(--dur-2) var(--ease),
+                  border-color var(--dur-2) var(--ease),
+                  background var(--dur-2) var(--ease);
+    }
+
+    .disclaimer-header:hover {
+      background: var(--surface-raised);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-1px);
+    }
+
+    .disclaimer-header:active { transform: scale(.98); }
+
+    .disclaimer-header:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.16);
+    }
+
+    .disclaimer-title {
+      flex: 0 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .disclaimer-chevron {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      color: var(--soft);
+      transition: transform var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+    }
+
+    .disclaimer-header:hover .disclaimer-chevron { color: var(--accent); }
+
+    /* 展开时箭头旋转 180° 指向上方 */
+    .disclaimer[data-open="true"] .disclaimer-chevron,
+    .disclaimer-header[aria-expanded="true"] .disclaimer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .disclaimer-body {
+      margin: 8px 0 0 0;
+      padding: 12px 14px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    @media (max-width: 480px) {
+      .disclaimer-header { padding: 0 14px; }
+    }
+
     /* ===== input card ===== */
     .input-container {
       width: 90%;
