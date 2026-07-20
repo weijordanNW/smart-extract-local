@@ -38,6 +38,78 @@ Chrome MV3 浏览器扩展。支持从单视频、个人主页、收藏夹、合
 npm install
 ```
 
+### 下载模型文件（首次使用必读）
+
+> ⚠️ Whisper ONNX 模型文件体积较大（合计约 775 MB），**未包含在 git 仓库中**（已在 `.gitignore` 中排除 `*.onnx`）。clone 仓库后必须手动下载，否则扩展运行时音频转写功能不可用。
+
+需要下载的 4 个文件：
+
+| 模型 | 文件 | 大小 | 用途 |
+|------|------|------|------|
+| whisper-small | `encoder_model_quantized.onnx` | 88 MB | 默认 WASM 推理（必装） |
+| whisper-small | `decoder_model_merged_quantized.onnx` | 149 MB | 默认 WASM 推理（必装） |
+| whisper-large-v3-turbo | `encoder_model_q4f16.onnx` | 352 MB | WebGPU 加速（可选） |
+| whisper-large-v3-turbo | `decoder_model_merged_q4f16.onnx` | 184 MB | WebGPU 加速（可选） |
+
+#### 一键下载（推荐）
+
+项目内置了 `scripts/fetch-models.ps1` 脚本，使用 `huggingface-cli` 从 Hugging Face 拉取，**国内默认走 `hf-mirror.com` 镜像加速**：
+
+```powershell
+# 前置：需要 Python 3.8+ 和 pip（脚本会自动安装 huggingface_hub）
+.\scripts\fetch-models.ps1
+```
+
+脚本会自动完成：
+1. 检查并安装 `huggingface_hub`
+2. 设置 HF 镜像（如未指定 `HF_ENDPOINT`）
+3. 下载 whisper-small 的 `onnx/*` 到 `public/models/whisper-small/`
+4. 下载 whisper-large-v3-turbo 的 `onnx/*` 到 `public/models/whisper-large-v3-turbo/`
+
+#### 手动下载
+
+如果想自己控制下载过程，也可以直接运行 `huggingface-cli`：
+
+```powershell
+# 安装 huggingface_hub
+pip install -U huggingface_hub
+
+# 国内用户建议启用镜像加速
+$env:HF_ENDPOINT = "https://hf-mirror.com"
+
+# 下载 whisper-small（必装，~238 MB）
+huggingface-cli download Xenova/whisper-small `
+  --include "onnx/*" `
+  --local-dir public/models/whisper-small
+
+# 下载 whisper-large-v3-turbo（可选，~537 MB，仅 WebGPU 模式用）
+huggingface-cli download onnx-community/whisper-large-v3-turbo `
+  --include "onnx/*" `
+  --local-dir public/models/whisper-large-v3-turbo
+```
+
+#### 验证安装
+
+下载完成后，目录结构应为：
+
+```
+public/models/
+├── whisper-small/
+│   ├── config.json
+│   ├── tokenizer.json
+│   └── onnx/
+│       ├── encoder_model_quantized.onnx       ← 88 MB
+│       └── decoder_model_merged_quantized.onnx ← 149 MB
+└── whisper-large-v3-turbo/
+    ├── config.json
+    ├── tokenizer.json
+    └── onnx/
+        ├── encoder_model_q4f16.onnx            ← 352 MB
+        └── decoder_model_merged_q4f16.onnx     ← 184 MB
+```
+
+> 模型来源：[Xenova/whisper-small](https://huggingface.co/Xenova/whisper-small) 和 [onnx-community/whisper-large-v3-turbo](https://huggingface.co/onnx-community/whisper-large-v3-turbo)，由 transformers.js 社区量化发布。
+
 ### 三种使用方式
 
 #### 1. 加载构建产物（验证功能 / 日常使用）
