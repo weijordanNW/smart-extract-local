@@ -1,14 +1,27 @@
-// 把 dist/ 打包成可上架的 zip
+// 把构建产物打包成可上架/分发的 zip。
+//
+// 用法:
+//   node scripts/zip.mjs             # 默认 local,打包 dist-local/
+//   node scripts/zip.mjs store       # 打包 dist-store/ (谷歌商店版)
+//   node scripts/zip.mjs local       # 打包 dist-local/ (本地模式版)
 import AdmZip from "adm-zip";
-import { readdirSync, statSync } from "node:fs";
-import { join, resolve, basename, dirname } from "node:path";
+import { readdirSync, statSync, existsSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
 
+const mode = process.argv[2] === "store" ? "store" : "local";
 const root = resolve(import.meta.dirname, "..");
-const distDir = join(root, "dist");
+const distDir = join(root, mode === "store" ? "dist-store" : "dist-local");
+
+if (!existsSync(distDir)) {
+  console.error(`\u2717 产物目录不存在: ${distDir}`);
+  console.error(`  请先执行 npm run build:${mode}`);
+  process.exit(1);
+}
+
 const version = JSON.parse(
   await import("node:fs/promises").then((m) => m.readFile(join(root, "package.json"), "utf8"))
 ).version;
-const outZip = join(root, `SmartExtract-local-v${version}.zip`);
+const outZip = join(root, `SmartExtract-${mode}-v${version}.zip`);
 
 function walk(dir) {
   const out = [];
@@ -31,4 +44,4 @@ for (const file of walk(distDir)) {
   zip.addLocalFile(file, dir === "." ? "" : dir);
 }
 zip.writeZip(outZip);
-console.log(`\u2713 ${outZip} (${(zip.toBuffer().length / 1024).toFixed(1)} KB)`);
+console.log(`\u2713 [${mode}] ${outZip} (${(zip.toBuffer().length / 1024).toFixed(1)} KB)`);

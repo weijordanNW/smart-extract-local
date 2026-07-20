@@ -7,15 +7,21 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:store": "cross-env BUILD_MODE=store vite build && powershell -ExecutionPolicy Bypass -File scripts/strip-store.ps1 && node scripts/minify-html.mjs dist-store",
+    "build:local": "cross-env BUILD_MODE=local vite build && node scripts/minify-html.mjs dist-local",
     "preview": "vite preview",
     "type-check": "tsc --noEmit",
-    "zip": "node scripts/zip.mjs"
+    "zip": "node scripts/zip.mjs",
+    "zip:store": "node scripts/zip.mjs store",
+    "zip:local": "node scripts/zip.mjs local"
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^2.0.0",
     "@types/chrome": "^0.0.260",
     "@types/node": "^26.1.1",
     "adm-zip": "^0.5.16",
+    "cross-env": "^7.0.3",
+    "html-minifier-terser": "^7.2.0",
     "typescript": "^5.4.0",
     "vite": "^5.2.0"
   }

@@ -2,7 +2,12 @@
 node_modules/
 
 # 构建产物
+# - dist/         : 旧默认产物(已废弃,保留兼容)
+# - dist-local/   : 本地模式版产物(含 whisper 模型,体积大)
+# - dist-store/   : 谷歌商店版产物(无本地转写,体积小)
 dist/
+dist-local/
+dist-store/
 
 # 打包发布产物（构建后生成的可加载扩展目录）
 SmartExtract-local-v2.0.0/
