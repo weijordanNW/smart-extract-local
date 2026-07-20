@@ -1,12 +1,12 @@
 function normalizeWhisperLanguageCode(e) {
   if (!e) return "unknown";
   const t = String(e)
-      .trim()
-      .toLowerCase()
-      .replace(/^<\|/, "")
-      .replace(/\|>$/, "")
-      .replace(/^language:/, "")
-      .replace(/^lang:/, ""),
+    .trim()
+    .toLowerCase()
+    .replace(/^<\|/, "")
+    .replace(/\|>$/, "")
+    .replace(/^language:/, "")
+    .replace(/^lang:/, ""),
     n =
       {
         chinese: "zh",
@@ -114,37 +114,37 @@ document.addEventListener("DOMContentLoaded", function () {
     c = document.querySelector(".custom-select-selected-text");
   let u = "video";
   const d = {
-      video: {
-        placeholder: "请输入B站单个视频地址",
-        emptyMessage: "请输入B站单个视频地址",
-        formatErrorMessage: "请输入正确的单个视频地址格式",
-      },
-      user: {
-        placeholder: "请输入B站个人主页地址",
-        emptyMessage: "请输入B站个人主页地址",
-        formatErrorMessage: "请输入正确的个人主页地址格式",
-      },
-      favorite: {
-        placeholder: "请输入B站收藏夹地址",
-        emptyMessage: "请输入B站收藏夹地址",
-        formatErrorMessage: "请输入正确的收藏夹地址格式",
-      },
-      collection: {
-        placeholder: "请输入B站合集地址",
-        emptyMessage: "请输入B站合集地址",
-        formatErrorMessage: "请输入正确的合集地址格式",
-      },
-      selection: {
-        placeholder: "请输入B站视频选集地址 (含分P)",
-        emptyMessage: "请输入B站视频选集地址",
-        formatErrorMessage: "请输入正确的视频选集地址格式",
-      },
-      search: {
-        placeholder: "请输入B站搜索页面地址",
-        emptyMessage: "请输入B站搜索页面地址",
-        formatErrorMessage: "请输入正确的搜索页面地址格式",
-      },
+    video: {
+      placeholder: "请输入B站单个视频地址",
+      emptyMessage: "请输入B站单个视频地址",
+      formatErrorMessage: "请输入正确的单个视频地址格式",
     },
+    user: {
+      placeholder: "请输入B站个人主页地址",
+      emptyMessage: "请输入B站个人主页地址",
+      formatErrorMessage: "请输入正确的个人主页地址格式",
+    },
+    favorite: {
+      placeholder: "请输入B站收藏夹地址",
+      emptyMessage: "请输入B站收藏夹地址",
+      formatErrorMessage: "请输入正确的收藏夹地址格式",
+    },
+    collection: {
+      placeholder: "请输入B站合集地址",
+      emptyMessage: "请输入B站合集地址",
+      formatErrorMessage: "请输入正确的合集地址格式",
+    },
+    selection: {
+      placeholder: "请输入B站视频选集地址 (含分P)",
+      emptyMessage: "请输入B站视频选集地址",
+      formatErrorMessage: "请输入正确的视频选集地址格式",
+    },
+    search: {
+      placeholder: "请输入B站搜索页面地址",
+      emptyMessage: "请输入B站搜索页面地址",
+      formatErrorMessage: "请输入正确的搜索页面地址格式",
+    },
+  },
     g = ["txt", "srt", "md", "doc"],
     m = ["zip", "single"];
   function h(e) {
@@ -207,8 +207,8 @@ document.addEventListener("DOMContentLoaded", function () {
     R = document.getElementById("tableBodyContainer");
   (R && D
     ? R.addEventListener("scroll", function () {
-        (xe(), (D.scrollLeft = R.scrollLeft));
-      })
+      (xe(), (D.scrollLeft = R.scrollLeft));
+    })
     : console.error("找不到表格容器元素，无法设置同步滚动"),
     document.addEventListener("click", function (e) {
       e.target.closest(".subtitle-language-select") ||
@@ -287,14 +287,14 @@ document.addEventListener("DOMContentLoaded", function () {
   function ie(e) {
     e &&
       ((e.subtitleStatus = G),
-      (e.subtitleText = null),
-      (e.subtitleTracks = []),
-      (e.selectedSubtitleTrackIds = []),
-      (e.subtitleTrackContents = {}),
-      (e.transcribedLanguage = null),
-      (e.transcribedLanguageName = null),
-      (e.isChargeExclusive = !0),
-      (e.blockReason = Z));
+        (e.subtitleText = null),
+        (e.subtitleTracks = []),
+        (e.selectedSubtitleTrackIds = []),
+        (e.subtitleTrackContents = {}),
+        (e.transcribedLanguage = null),
+        (e.transcribedLanguageName = null),
+        (e.isChargeExclusive = !0),
+        (e.blockReason = Z));
   }
   function re(e) {
     if (!t) return !1;
@@ -359,12 +359,12 @@ document.addEventListener("DOMContentLoaded", function () {
   function he(e) {
     if (!e) return "unknown";
     const t = String(e)
-        .trim()
-        .toLowerCase()
-        .replace(/^<\|/, "")
-        .replace(/\|>$/, "")
-        .replace(/^language:/, "")
-        .replace(/^lang:/, ""),
+      .trim()
+      .toLowerCase()
+      .replace(/^<\|/, "")
+      .replace(/\|>$/, "")
+      .replace(/^language:/, "")
+      .replace(/^lang:/, ""),
       n =
         {
           chinese: "zh",
@@ -470,8 +470,8 @@ document.addEventListener("DOMContentLoaded", function () {
   function xe() {
     V &&
       (V.element.remove(),
-      V.trigger?.closest(".subtitle-language-select")?.classList.remove("open"),
-      (V = null));
+        V.trigger?.closest(".subtitle-language-select")?.classList.remove("open"),
+        (V = null));
   }
   function ke(e, t) {
     const n = e.selectedSubtitleTrackIds || [],
@@ -523,9 +523,9 @@ document.addEventListener("DOMContentLoaded", function () {
           ((n.selectedSubtitleTrackIds = t
             ? n.subtitleTracks.map((e, t) => ue(e, t))
             : [ue(n.subtitleTracks[0], 0)]),
-          Le(e),
-          Te(e),
-          $e(e));
+            Le(e),
+            Te(e),
+            $e(e));
       })(t, this.checked);
     }),
       e.querySelectorAll(".subtitle-language-option-input").forEach((e) => {
@@ -553,14 +553,14 @@ document.addEventListener("DOMContentLoaded", function () {
     return oe(e)
       ? te(e) && 1 !== ve(e).length
         ? "选择单个语言后可复制"
-        : "复制视频脚本"
+        : "复制视频信息"
       : "没有可复制的字幕内容";
   }
   async function Me(e, t) {
     const n = ue(t, t?.index || 0);
     if (
       ((e.subtitleTrackContents = e.subtitleTrackContents || {}),
-      e.subtitleTrackContents[n]?.subtitleText)
+        e.subtitleTrackContents[n]?.subtitleText)
     )
       return e.subtitleTrackContents[n];
     if (de(t)) {
@@ -606,9 +606,9 @@ document.addEventListener("DOMContentLoaded", function () {
   function We(e) {
     S &&
       ((S.disabled = e),
-      (S.innerHTML = e
-        ? '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>\n        </svg>\n        转写中...\n      '
-        : M));
+        (S.innerHTML = e
+          ? '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>\n        </svg>\n        转写中...\n      '
+          : M));
   }
   function ze(e, t) {
     const n = t?.full_data,
@@ -628,13 +628,13 @@ document.addEventListener("DOMContentLoaded", function () {
       : 0 === o.length && t?.cid
         ? (console.log(`无 pages 数据，回退使用响应 CID: ${t.cid}`), t.cid)
         : (o.length > 1 &&
-            console.warn("多P视频缺少精确定位信息，拒绝盲选第一个 CID 以避免转错音频:", {
-              title: e?.title,
-              bvid: e?.bvid,
-              page: e?.page,
-              duration: e?.duration,
-              pages: o.map((e) => ({ page: e.page, cid: e.cid, duration: e.duration })),
-            }),
+          console.warn("多P视频缺少精确定位信息，拒绝盲选第一个 CID 以避免转错音频:", {
+            title: e?.title,
+            bvid: e?.bvid,
+            page: e?.page,
+            duration: e?.duration,
+            pages: o.map((e) => ({ page: e.page, cid: e.cid, duration: e.duration })),
+          }),
           null);
   }
   async function _e(e) {
@@ -649,9 +649,9 @@ document.addEventListener("DOMContentLoaded", function () {
         return (
           !!n &&
           ((e.cid = n),
-          t.aid && (e.aid = t.aid),
-          Array.isArray(t.tags) && (e.tags = t.tags.filter(Boolean)),
-          !0)
+            t.aid && (e.aid = t.aid),
+            Array.isArray(t.tags) && (e.tags = t.tags.filter(Boolean)),
+            !0)
         );
       }
     } catch (t) {
@@ -702,54 +702,54 @@ document.addEventListener("DOMContentLoaded", function () {
         ? Fe(t)
         : "search" === e
           ? (function (e) {
-              const t = Ve(e);
-              if (!t) return null;
-              if (!/^search\.bilibili\.com$/i.test(t.hostname)) return null;
-              if (!/^\/(all|video)\/?$/i.test(t.pathname)) return null;
-              const n = t.searchParams.get("keyword")?.trim();
-              if (!n) return null;
-              const o = new Set(["totalrank", "click", "pubdate", "dm", "stow", "scores"]),
-                s = parseInt(t.searchParams.get("page") || "1", 10),
-                i = (t.searchParams.get("order") || "totalrank").trim().toLowerCase();
-              return {
-                keyword: n,
-                order: o.has(i) ? i : "totalrank",
-                page: Number.isFinite(s) && s > 0 ? s : 1,
-                rawUrl: t.toString(),
-              };
-            })(t)
+            const t = Ve(e);
+            if (!t) return null;
+            if (!/^search\.bilibili\.com$/i.test(t.hostname)) return null;
+            if (!/^\/(all|video)\/?$/i.test(t.pathname)) return null;
+            const n = t.searchParams.get("keyword")?.trim();
+            if (!n) return null;
+            const o = new Set(["totalrank", "click", "pubdate", "dm", "stow", "scores"]),
+              s = parseInt(t.searchParams.get("page") || "1", 10),
+              i = (t.searchParams.get("order") || "totalrank").trim().toLowerCase();
+            return {
+              keyword: n,
+              order: o.has(i) ? i : "totalrank",
+              page: Number.isFinite(s) && s > 0 ? s : 1,
+              rawUrl: t.toString(),
+            };
+          })(t)
           : "favorite" === e
             ? (function (e) {
-                const t = Ve(e);
-                if (!t || !Ue(t.hostname)) return null;
-                const n = t.searchParams.get("fid")?.trim();
-                if (n && /^\d+$/.test(n)) {
-                  const e = Oe(t.hostname) && /^\/\d+\/favlist\/?$/i.test(t.pathname),
-                    o = /^\/favlist\/?$/i.test(t.pathname);
-                  if (e || o) return n;
-                }
-                const o = t.pathname.match(/^\/medialist\/(?:detail|play)\/ml(\d+)\/?$/i);
-                if (o) return o[1];
-                const s = t.pathname.match(/^\/(?:fav|list)\/(?:ml)?(\d+)\/?$/i);
-                return s ? s[1] : null;
-              })(t)
+              const t = Ve(e);
+              if (!t || !Ue(t.hostname)) return null;
+              const n = t.searchParams.get("fid")?.trim();
+              if (n && /^\d+$/.test(n)) {
+                const e = Oe(t.hostname) && /^\/\d+\/favlist\/?$/i.test(t.pathname),
+                  o = /^\/favlist\/?$/i.test(t.pathname);
+                if (e || o) return n;
+              }
+              const o = t.pathname.match(/^\/medialist\/(?:detail|play)\/ml(\d+)\/?$/i);
+              if (o) return o[1];
+              const s = t.pathname.match(/^\/(?:fav|list)\/(?:ml)?(\d+)\/?$/i);
+              return s ? s[1] : null;
+            })(t)
             : "collection" === e
               ? (function (e) {
-                  const t = Ve(e);
-                  if (!t || !Oe(t.hostname)) return null;
-                  const n = t.pathname.match(/^\/(\d+)\/lists\/(\d+)\/?$/);
-                  return n ? { mid: n[1], season_id: n[2] } : null;
-                })(t)
+                const t = Ve(e);
+                if (!t || !Oe(t.hostname)) return null;
+                const n = t.pathname.match(/^\/(\d+)\/lists\/(\d+)\/?$/);
+                return n ? { mid: n[1], season_id: n[2] } : null;
+              })(t)
               : "user" === e
                 ? (function (e) {
-                    const t = Ve(e);
-                    if (!t || !Oe(t.hostname)) return null;
-                    const n = t.pathname.split("/").filter(Boolean);
-                    return /^\d+$/.test(n[0] || "") &&
-                      (1 === n.length || (2 === n.length && "video" === n[1]))
-                      ? n[0]
-                      : null;
-                  })(t)
+                  const t = Ve(e);
+                  if (!t || !Oe(t.hostname)) return null;
+                  const n = t.pathname.split("/").filter(Boolean);
+                  return /^\d+$/.test(n[0] || "") &&
+                    (1 === n.length || (2 === n.length && "video" === n[1]))
+                    ? n[0]
+                    : null;
+                })(t)
                 : null;
     })(e, t);
     return s || (He(e), null);
@@ -912,7 +912,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const e = Boolean(p.value.trim());
     (y?.classList.toggle("has-cookie-value", e),
       e ||
-        ((p.type = "password"),
+      ((p.type = "password"),
         v?.classList.remove("is-visible"),
         v?.setAttribute("aria-label", "显示 Cookie"),
         v?.setAttribute("title", "显示 Cookie")));
@@ -1031,20 +1031,20 @@ document.addEventListener("DOMContentLoaded", function () {
         let o = "";
         o = ee(e.subtitleStatus)
           ? `<span style="color: var(--green); font-weight: 600;">✅ ${(function (e) {
-              return ne(e) ? "转写字幕" : "外挂字幕";
-            })(e)}</span>`
+            return ne(e) ? "转写字幕" : "外挂字幕";
+          })(e)}</span>`
           : "获取中" === e.subtitleStatus ||
-              "AI转写中" === e.subtitleStatus ||
-              "转写中" === e.subtitleStatus
+            "AI转写中" === e.subtitleStatus ||
+            "转写中" === e.subtitleStatus
             ? `<span style="color: var(--accent); display: flex; align-items: center;">\n          <svg viewBox="0 0 24 24" style="width: 16px; height: 16px; margin-right: 4px; animation: spin 1.5s linear infinite;">\n            <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z" fill="currentColor"/>\n          </svg>${"AI转写中" === e.subtitleStatus ? "转写中" : e.subtitleStatus}</span>`
             : "未获取" === e.subtitleStatus
               ? `<span style="color: var(--muted);">${e.subtitleStatus}</span>`
               : e.subtitleStatus &&
-                  (e.subtitleStatus.includes("信息不完整") ||
-                    e.subtitleStatus.includes(G) ||
-                    e.subtitleStatus.includes("无外挂字幕") ||
-                    e.subtitleStatus.includes("错误") ||
-                    e.subtitleStatus.includes("失败"))
+                (e.subtitleStatus.includes("信息不完整") ||
+                  e.subtitleStatus.includes(G) ||
+                  e.subtitleStatus.includes("无外挂字幕") ||
+                  e.subtitleStatus.includes("错误") ||
+                  e.subtitleStatus.includes("失败"))
                 ? `<span style="color: var(--rose);">${e.subtitleStatus}</span>`
                 : e.subtitleStatus;
         let s = `https://www.bilibili.com/video/${e.bvid}`;
@@ -1065,10 +1065,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 return te(e) && e.subtitleTracks.some((e) => !de(e));
               })(e)
               ? `<span class="transcribed-language-badge">${ce(
-                  (function (e) {
-                    return e?.transcribedLanguageName || fe(e?.transcribedLanguage);
-                  })(e)
-                )}</span>`
+                (function (e) {
+                  return e?.transcribedLanguageName || fe(e?.transcribedLanguage);
+                })(e)
+              )}</span>`
               : te(e)
                 ? (be(e),
                   `\n      <div class="subtitle-language-cell">\n        ${1 === e.subtitleTracks.length ? `<span class="subtitle-language-static">${ce(ge(e.subtitleTracks[0]))}</span>` : `\n          <div class="subtitle-language-select" data-index="${t}">\n            <button class="subtitle-language-trigger" type="button" data-index="${t}">\n              <span>${ce(ye(e))}</span>\n              <span>▾</span>\n            </button>\n          </div>\n        `}\n        ${re(e) ? `\n        <button\n          class="queue-transcribe-row-btn"\n          type="button"\n          data-index="${t}"\n          title="没有想要的语言？加入无外挂字幕队列"\n        >\n          转写\n        </button>\n      ` : ""}\n      </div>\n    `)
@@ -1114,9 +1114,8 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             let i = gt(n, o);
             (await st(t), (i = it(i, t)));
-            const r = `https://www.bilibili.com/video/${t.bvid}${
-              t.page && t.page > 1 ? `?p=${t.page}` : ""
-            }`;
+            const r = `https://www.bilibili.com/video/${t.bvid}${t.page && t.page > 1 ? `?p=${t.page}` : ""
+              }`;
             const a = await chrome.runtime.sendMessage({
               action: "sendSubtitlesToSmartDraw",
               transcriptText: i,
@@ -1138,19 +1137,19 @@ document.addEventListener("DOMContentLoaded", function () {
           const t = parseInt(this.getAttribute("data-index"));
           V?.trigger !== this
             ? (function (e, t) {
-                const n = q[e];
-                if (!n || !te(n)) return;
-                xe();
-                const o = document.createElement("div");
-                ((o.className = "subtitle-language-menu"),
-                  (o.innerHTML = ke(n, e)),
-                  o.addEventListener("click", (e) => e.stopPropagation()),
-                  document.body.appendChild(o),
-                  we(t, o),
-                  t.closest(".subtitle-language-select")?.classList.add("open"),
-                  (V = { element: o, trigger: t }),
-                  Ce(o, e));
-              })(t, this)
+              const n = q[e];
+              if (!n || !te(n)) return;
+              xe();
+              const o = document.createElement("div");
+              ((o.className = "subtitle-language-menu"),
+                (o.innerHTML = ke(n, e)),
+                o.addEventListener("click", (e) => e.stopPropagation()),
+                document.body.appendChild(o),
+                we(t, o),
+                t.closest(".subtitle-language-select")?.classList.add("open"),
+                (V = { element: o, trigger: t }),
+                Ce(o, e));
+            })(t, this)
             : xe();
         });
       }),
@@ -1165,9 +1164,9 @@ document.addEventListener("DOMContentLoaded", function () {
               (function (e) {
                 e &&
                   ((e.subtitleStatus = "无外挂字幕"),
-                  (e.subtitleText = null),
-                  (e.transcribedLanguage = null),
-                  (e.transcribedLanguageName = null));
+                    (e.subtitleText = null),
+                    (e.transcribedLanguage = null),
+                    (e.transcribedLanguageName = null));
               })(n),
               et(),
               Q("已加入无外挂字幕队列，可点击“转写无字幕”生成字幕"))
@@ -1187,9 +1186,9 @@ document.addEventListener("DOMContentLoaded", function () {
     t &&
       n &&
       ((t.onscroll = null),
-      t.addEventListener("scroll", function () {
-        (xe(), (n.scrollLeft = this.scrollLeft));
-      }));
+        t.addEventListener("scroll", function () {
+          (xe(), (n.scrollLeft = this.scrollLeft));
+        }));
   }
   function tt(e) {
     if (!e) return "-";
@@ -1219,9 +1218,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
         t?.success &&
           (Array.isArray(t.tags) && (e.tags = t.tags.filter(Boolean)),
-          !e.author && t.author && (e.author = t.author),
-          !e.publishDate && t.publishDate && (e.publishDate = t.publishDate),
-          !e.description && t.description && (e.description = t.description));
+            !e.author && t.author && (e.author = t.author),
+            !e.publishDate && t.publishDate && (e.publishDate = t.publishDate),
+            !e.description && t.description && (e.description = t.description));
       } catch (t) {
         console.warn(`补充视频导出元信息失败: ${e.title}`, t);
       }
@@ -1251,26 +1250,26 @@ document.addEventListener("DOMContentLoaded", function () {
             return 0 === t.length
               ? ""
               : t
-                  .map((e) => String(e || "").trim())
-                  .filter(Boolean)
-                  .map((e) => (e.startsWith("#") ? e : `#${e}`))
-                  .join(" ");
+                .map((e) => String(e || "").trim())
+                .filter(Boolean)
+                .map((e) => (e.startsWith("#") ? e : `#${e}`))
+                .join(" ");
           }
           return "description" === t ? String(e.description || "").trim() : "";
         })(t, e);
         return n
           ? `${(function (e) {
-              return (
-                {
-                  title: "视频标题",
-                  link: "视频链接",
-                  author: "视频作者",
-                  publishDate: "发布日期",
-                  tags: "视频标签",
-                  description: "视频简介",
-                }[e] || ot(e)
-              );
-            })(e)}：${n}`
+            return (
+              {
+                title: "视频标题",
+                link: "视频链接",
+                author: "视频作者",
+                publishDate: "发布日期",
+                tags: "视频标签",
+                description: "视频简介",
+              }[e] || ot(e)
+            );
+          })(e)}：${n}`
           : "";
       })
       .filter(Boolean);
@@ -1289,8 +1288,8 @@ document.addEventListener("DOMContentLoaded", function () {
   function at(e) {
     e &&
       ((e.disabled = !1),
-      (e.innerHTML =
-        '\n      <svg viewBox="0 0 24 24">\n        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />\n      </svg>\n      导出字幕\n    '));
+        (e.innerHTML =
+          '\n      <svg viewBox="0 0 24 24">\n        <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />\n      </svg>\n      导出字幕\n    '));
   }
   function lt(e) {
     switch (h(e)) {
@@ -1306,11 +1305,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   async function ct(e, t, n = "") {
     const o =
-        n ||
-        (function (e) {
-          const t = String(e || "").match(/\.([^.\\/]+)$/);
-          return h(t?.[1]);
-        })(e),
+      n ||
+      (function (e) {
+        const t = String(e || "").match(/\.([^.\\/]+)$/);
+        return h(t?.[1]);
+      })(e),
       s = t instanceof Blob ? t : new Blob([t], { type: lt(o) }),
       i = URL.createObjectURL(s);
     if (chrome.downloads?.download) {
@@ -1434,183 +1433,183 @@ document.addEventListener("DOMContentLoaded", function () {
       if (Pe("video", e))
         if (
           ((j = null),
-          (H = null),
-          (function (e) {
-            const t = Ve(e);
-            if (!t) return !1;
-            const n = t.hostname.toLowerCase();
-            return "b23.tv" === n
-              ? Boolean(t.pathname.replace(/^\/+/, ""))
-              : Ue(n) && /^\/video\/(BV\w+|av\d+)/i.test(t.pathname);
-          })(e))
+            (H = null),
+            (function (e) {
+              const t = Ve(e);
+              if (!t) return !1;
+              const n = t.hostname.toLowerCase();
+              return "b23.tv" === n
+                ? Boolean(t.pathname.replace(/^\/+/, ""))
+                : Ue(n) && /^\/video\/(BV\w+|av\d+)/i.test(t.pathname);
+            })(e))
         ) {
           const t = await Ge(e);
           t && t.success && Qe(t);
         } else He("video");
     }),
     i &&
-      i.addEventListener("click", async () => {
-        const e = o.value.trim();
-        if ("search" === u) {
-          const t = Pe("search", e);
-          if (!t) return;
-          return void (await Re(t));
-        }
-        if ("user" === u) {
-          const t = Pe("user", e);
-          if (!t) return;
-          return void (await (async function (e) {
-            (console.log(`开始获取用户视频: mid=${e}`),
-              (i.disabled = !0),
-              (i.innerHTML =
-                '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
-              Q("正在获取用户视频内容，请稍候..."));
-            try {
-              let t = [],
-                n = !0,
-                o = 1;
-              const s = 30;
-              for (; n;) {
-                (Q(`正在获取第${o}页用户视频...`), console.log(`获取用户视频第${o}页，每页${s}条`));
-                const i = await new Promise((t, n) => {
-                  const i = setTimeout(() => {
-                    n(new Error("请求超时，background.js没有及时响应"));
-                  }, 15e3);
-                  chrome.runtime.sendMessage(
-                    { action: "fetchUserVideoList", mid: e, page: o, pageSize: s },
-                    (e) => {
-                      clearTimeout(i);
-                      const o = chrome.runtime.lastError;
-                      if (o) return (console.error("发送消息时出错:", o), void n(o));
-                      t(e);
-                    }
-                  );
-                });
-                if (!(i && i.success && i.data)) {
-                  (K(i?.message || "获取用户视频列表失败"), console.error("获取用户视频失败:", i));
-                  break;
-                }
-                {
-                  console.log(`第${o}页用户视频数据:`, i.data);
-                  const e = i.data.medias || [];
-                  (e.length > 0 &&
-                    ((t = t.concat(e)),
+    i.addEventListener("click", async () => {
+      const e = o.value.trim();
+      if ("search" === u) {
+        const t = Pe("search", e);
+        if (!t) return;
+        return void (await Re(t));
+      }
+      if ("user" === u) {
+        const t = Pe("user", e);
+        if (!t) return;
+        return void (await (async function (e) {
+          (console.log(`开始获取用户视频: mid=${e}`),
+            (i.disabled = !0),
+            (i.innerHTML =
+              '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
+            Q("正在获取用户视频内容，请稍候..."));
+          try {
+            let t = [],
+              n = !0,
+              o = 1;
+            const s = 30;
+            for (; n;) {
+              (Q(`正在获取第${o}页用户视频...`), console.log(`获取用户视频第${o}页，每页${s}条`));
+              const i = await new Promise((t, n) => {
+                const i = setTimeout(() => {
+                  n(new Error("请求超时，background.js没有及时响应"));
+                }, 15e3);
+                chrome.runtime.sendMessage(
+                  { action: "fetchUserVideoList", mid: e, page: o, pageSize: s },
+                  (e) => {
+                    clearTimeout(i);
+                    const o = chrome.runtime.lastError;
+                    if (o) return (console.error("发送消息时出错:", o), void n(o));
+                    t(e);
+                  }
+                );
+              });
+              if (!(i && i.success && i.data)) {
+                (K(i?.message || "获取用户视频列表失败"), console.error("获取用户视频失败:", i));
+                break;
+              }
+              {
+                console.log(`第${o}页用户视频数据:`, i.data);
+                const e = i.data.medias || [];
+                (e.length > 0 &&
+                  ((t = t.concat(e)),
                     console.log(`当前已获取${t.length}个视频`),
                     Q(`已获取${t.length}个视频 (第${o}页)`)),
-                    !1 === i.hasMore || e.length < s
-                      ? (n = !1)
-                      : (o++, await new Promise((e) => setTimeout(e, 300))),
-                    0 === e.length && (n = !1));
-                }
+                  !1 === i.hasMore || e.length < s
+                    ? (n = !1)
+                    : (o++, await new Promise((e) => setTimeout(e, 300))),
+                  0 === e.length && (n = !1));
               }
-              if (t.length > 0) {
-                (Q(`成功获取用户视频，共${t.length}个视频`), console.log("完整用户视频内容:", t));
-                let n = 0;
-                (t.forEach((t) => {
-                  const o = {
-                    bvid: t.bvid,
-                    aid: t.aid,
-                    cid: 0,
-                    title: t.title,
-                    author: t.author,
-                    publishDate: t.created || t.pubdate || 0,
-                    subtitleStatus: "未获取",
-                    subtitleText: null,
-                    view_count: t.play || 0,
-                    like_count: 0,
-                    mid: e,
-                  };
-                  q.find((e) => e.bvid === o.bvid) ||
-                    (q.push({ id: o.bvid || o.aid || Date.now().toString() + Math.random(), ...o }),
-                    n++);
-                }),
-                  n > 0 ? (et(), Q(`成功添加 ${n} 个视频到列表`)) : Q("所有视频已在列表中"));
-              } else K("未找到任何视频");
-            } catch (e) {
-              (console.error("获取用户视频出错:", e), K("获取用户视频出错: " + e.message));
-            } finally {
-              ((i.disabled = !1),
-                (i.innerHTML =
-                  '\n        <svg viewBox="0 0 24 24">\n          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />\n        </svg>\n        获取视频\n      '));
             }
-          })(t));
-        }
-        if ("collection" === u) {
-          const t = Pe("collection", e);
-          if (!t) return;
-          return void (await (async function (e, t) {
-            (console.log(`开始获取合集视频: mid=${e}, season_id=${t}`),
-              (i.disabled = !0),
+            if (t.length > 0) {
+              (Q(`成功获取用户视频，共${t.length}个视频`), console.log("完整用户视频内容:", t));
+              let n = 0;
+              (t.forEach((t) => {
+                const o = {
+                  bvid: t.bvid,
+                  aid: t.aid,
+                  cid: 0,
+                  title: t.title,
+                  author: t.author,
+                  publishDate: t.created || t.pubdate || 0,
+                  subtitleStatus: "未获取",
+                  subtitleText: null,
+                  view_count: t.play || 0,
+                  like_count: 0,
+                  mid: e,
+                };
+                q.find((e) => e.bvid === o.bvid) ||
+                  (q.push({ id: o.bvid || o.aid || Date.now().toString() + Math.random(), ...o }),
+                    n++);
+              }),
+                n > 0 ? (et(), Q(`成功添加 ${n} 个视频到列表`)) : Q("所有视频已在列表中"));
+            } else K("未找到任何视频");
+          } catch (e) {
+            (console.error("获取用户视频出错:", e), K("获取用户视频出错: " + e.message));
+          } finally {
+            ((i.disabled = !1),
               (i.innerHTML =
-                '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
-              Q("正在获取合集内容，请稍候..."));
-            try {
-              let n = [],
-                o = !0,
-                s = 1;
-              const i = 30;
-              for (; o;) {
-                (Q(`正在获取第${s}页合集内容...`), console.log(`获取合集第${s}页，每页${i}条`));
-                const r = await new Promise((n, o) => {
-                  const r = setTimeout(() => {
-                    o(new Error("请求超时，background.js没有及时响应"));
-                  }, 15e3);
-                  chrome.runtime.sendMessage(
-                    { action: "fetchCollectionList", mid: e, season_id: t, page: s, pageSize: i },
-                    (e) => {
-                      clearTimeout(r);
-                      const t = chrome.runtime.lastError;
-                      if (t) return (console.error("发送消息时出错:", t), void o(t));
-                      n(e);
-                    }
-                  );
-                });
-                if (!(r && r.success && r.data)) {
-                  (K(r?.message || "获取合集内容失败"), console.error("获取合集失败:", r));
-                  break;
-                }
-                {
-                  console.log(`第${s}页合集数据:`, r.data);
-                  const e = r.data.archives || [];
-                  e.length > 0 &&
-                    ((n = n.concat(e)),
+                '\n        <svg viewBox="0 0 24 24">\n          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />\n        </svg>\n        获取视频\n      '));
+          }
+        })(t));
+      }
+      if ("collection" === u) {
+        const t = Pe("collection", e);
+        if (!t) return;
+        return void (await (async function (e, t) {
+          (console.log(`开始获取合集视频: mid=${e}, season_id=${t}`),
+            (i.disabled = !0),
+            (i.innerHTML =
+              '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
+            Q("正在获取合集内容，请稍候..."));
+          try {
+            let n = [],
+              o = !0,
+              s = 1;
+            const i = 30;
+            for (; o;) {
+              (Q(`正在获取第${s}页合集内容...`), console.log(`获取合集第${s}页，每页${i}条`));
+              const r = await new Promise((n, o) => {
+                const r = setTimeout(() => {
+                  o(new Error("请求超时，background.js没有及时响应"));
+                }, 15e3);
+                chrome.runtime.sendMessage(
+                  { action: "fetchCollectionList", mid: e, season_id: t, page: s, pageSize: i },
+                  (e) => {
+                    clearTimeout(r);
+                    const t = chrome.runtime.lastError;
+                    if (t) return (console.error("发送消息时出错:", t), void o(t));
+                    n(e);
+                  }
+                );
+              });
+              if (!(r && r.success && r.data)) {
+                (K(r?.message || "获取合集内容失败"), console.error("获取合集失败:", r));
+                break;
+              }
+              {
+                console.log(`第${s}页合集数据:`, r.data);
+                const e = r.data.archives || [];
+                e.length > 0 &&
+                  ((n = n.concat(e)),
                     console.log(`当前已获取${n.length}个视频`),
                     Q(`已获取${n.length}个视频 (第${s}页)`));
-                  const t = r.data.page;
-                  (t && n.length < t.total
-                    ? (s++, await new Promise((e) => setTimeout(e, 300)))
-                    : (o = !1),
-                    0 === e.length && (o = !1));
-                }
+                const t = r.data.page;
+                (t && n.length < t.total
+                  ? (s++, await new Promise((e) => setTimeout(e, 300)))
+                  : (o = !1),
+                  0 === e.length && (o = !1));
               }
-              if (n.length > 0) {
-                (Q(`成功获取合集内容，共${n.length}个视频`), console.log("完整合集内容:", n));
-                const t = await (async function (e, t) {
-                  if (!e || !Array.isArray(e) || 0 === e.length)
-                    return (console.error("无效的视频数据"), 0);
-                  let n = 0,
-                    o = "未知作者";
-                  if (t)
-                    try {
-                      const e = await new Promise((e) => {
-                        chrome.runtime.sendMessage(
-                          { action: "fetchUserCard", mid: t, photo: !0 },
-                          e
-                        );
-                      });
-                      e &&
-                        e.success &&
-                        e.data &&
-                        e.data.card &&
-                        ((o = e.data.card.name || "未知作者"),
+            }
+            if (n.length > 0) {
+              (Q(`成功获取合集内容，共${n.length}个视频`), console.log("完整合集内容:", n));
+              const t = await (async function (e, t) {
+                if (!e || !Array.isArray(e) || 0 === e.length)
+                  return (console.error("无效的视频数据"), 0);
+                let n = 0,
+                  o = "未知作者";
+                if (t)
+                  try {
+                    const e = await new Promise((e) => {
+                      chrome.runtime.sendMessage(
+                        { action: "fetchUserCard", mid: t, photo: !0 },
+                        e
+                      );
+                    });
+                    e &&
+                      e.success &&
+                      e.data &&
+                      e.data.card &&
+                      ((o = e.data.card.name || "未知作者"),
                         console.log("获取到合集UP主名称:", o));
-                    } catch (e) {
-                      console.error("获取合集UP主信息失败:", e);
-                    }
-                  return (
-                    e.forEach((e) => {
-                      q.find((t) => (e.bvid && t.bvid === e.bvid) || (e.aid && t.aid === e.aid)) ||
-                        (console.log("222", e),
+                  } catch (e) {
+                    console.error("获取合集UP主信息失败:", e);
+                  }
+                return (
+                  e.forEach((e) => {
+                    q.find((t) => (e.bvid && t.bvid === e.bvid) || (e.aid && t.aid === e.aid)) ||
+                      (console.log("222", e),
                         Qe({
                           id: e.bvid || e.aid || Date.now().toString(),
                           bvid: e.bvid,
@@ -1626,187 +1625,187 @@ document.addEventListener("DOMContentLoaded", function () {
                           mid: t || e.owner?.mid || 0,
                         }),
                         n++);
-                    }),
-                    n
-                  );
-                })(n, e);
-                t > 0 ? Q(`成功添加${t}个视频到表格`) : K("没有找到可添加的视频");
-              } else K("合集中没有视频");
-            } catch (e) {
-              (console.error("获取合集出错:", e),
-                K("获取合集内容失败: " + (e.message || "未知错误")));
-            } finally {
-              ((i.disabled = !1),
-                (i.innerHTML =
-                  '\n          <svg viewBox="0 0 24 24">\n            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />\n          </svg>\n          获取视频\n        '));
-            }
-          })(t.mid, t.season_id));
-        }
-        if ("selection" === u) {
-          const t = Pe("selection", e);
-          if (!t) return;
-          return void (await (async function (e) {
-            (console.log(`开始获取视频分P: ${e}`),
-              (i.disabled = !0),
-              (i.innerHTML =
-                '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
-              Q("正在获取视频信息和分P列表..."));
-            try {
-              const t = `https://www.bilibili.com/video/${e}`,
-                n = await Ge(t);
-              if (!n || !n.success) throw new Error("无法获取主视频信息");
-              const o = await new Promise((t, n) => {
-                const o = setTimeout(() => {
-                  n(new Error("请求超时，background.js没有及时响应"));
-                }, 15e3);
-                chrome.runtime.sendMessage({ action: "fetchVideoParts", videoId: e }, (e) => {
-                  clearTimeout(o);
-                  const s = chrome.runtime.lastError;
-                  s ? n(s) : t(e);
-                });
-              });
-              if (!(o && o.success && o.data)) throw new Error(o?.message || "获取分P列表失败");
-              {
-                console.log("获取到分P列表:", o.data);
-                const e = o.data;
-                if (e && e.length > 0) {
-                  Q(`成功获取${e.length}个分P视频`);
-                  const t = (function (e, t) {
-                    if (!e || !Array.isArray(e) || 0 === e.length) return 0;
-                    let n = 0;
-                    return (
-                      e.forEach((e) => {
-                        const o = `${t.bvid}_${e.cid}`;
-                        q.find((t) => t.id === o || t.cid === e.cid) ||
-                          (Qe(
-                            {
-                              id: o,
-                              bvid: t.bvid,
-                              aid: t.aid,
-                              cid: e.cid,
-                              title: `${t.title} - P${e.page}【${e.part}】`,
-                              author: t.author,
-                              publishDate: t.publishDate,
-                              subtitleStatus: "未获取",
-                              subtitleText: null,
-                              view_count: t.view_count,
-                              like_count: t.like_count,
-                              mid: t.mid,
-                              duration: e.duration,
-                              page: e.page,
-                            },
-                            !1
-                          ) &&
-                            n++);
-                      }),
-                      n > 0 && et(),
-                      n
-                    );
-                  })(e, n);
-                  t > 0 ? Q(`成功添加${t}个分P视频到表格`) : K("没有找到可添加的视频或视频已存在");
-                } else K("该视频没有分P信息");
-              }
-            } catch (e) {
-              (console.error("获取视频分P出错:", e),
-                K("获取分P失败: " + (e.message || "未知错误")));
-            } finally {
-              ((i.disabled = !1),
-                (i.innerHTML =
-                  '\n          <svg viewBox="0 0 24 24">\n            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />\n          </svg>\n          获取视频\n        '));
-            }
-          })(t));
-        }
-        const t = Pe("favorite", e);
-        if (t) {
-          (console.log("从URL中提取的收藏夹ID:", t),
-            (i.disabled = !0),
-            (i.innerHTML =
-              '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
-            Q("正在获取收藏夹内容，请稍候..."));
-          try {
-            let e = [],
-              n = !0,
-              o = 1;
-            const s = 20;
-            for (; n;) {
-              (Q(`正在获取第${o}页收藏夹内容...`), console.log(`获取收藏夹第${o}页，每页${s}条`));
-              const i = await new Promise((e, n) => {
-                const i = setTimeout(() => {
-                  n(new Error("请求超时，background.js没有及时响应"));
-                }, 15e3);
-                chrome.runtime.sendMessage(
-                  { action: "fetchFavoriteList", mediaId: t, page: o, pageSize: s },
-                  (t) => {
-                    clearTimeout(i);
-                    const o = chrome.runtime.lastError;
-                    if (o) return (console.error("发送消息时出错:", o), void n(o));
-                    e(t);
-                  }
-                );
-              });
-              if (!(i && i.success && i.data)) {
-                (K(i?.message || "获取收藏夹内容失败"), console.error("获取收藏夹失败:", i));
-                break;
-              }
-              (console.log(`第${o}页收藏夹数据:`, i.data),
-                i.data.medias &&
-                  i.data.medias.length > 0 &&
-                  ((e = e.concat(i.data.medias)),
-                  console.log(`当前已获取${e.length}个视频`),
-                  Q(`已获取${e.length}个视频 (第${o}页)`)),
-                (n = !0 === i.data.has_more),
-                console.log(`是否有下一页: ${n}`),
-                n
-                  ? (o++, await new Promise((e) => setTimeout(e, 300)))
-                  : console.log("已到达最后一页，停止获取"));
-            }
-            if (e.length > 0) {
-              (Q(`成功获取收藏夹内容，共${e.length}个视频`),
-                console.log("完整收藏夹内容:", e),
-                document.getElementById("videoTableBody"));
-              const t = (function (e) {
-                if (!e || !Array.isArray(e) || 0 === e.length)
-                  return (console.error("无效的视频数据"), 0);
-                let t = 0;
-                return (
-                  e.forEach((e) => {
-                    2 === e.type
-                      ? q.find((t) => (e.bvid && t.bvid === e.bvid) || (e.id && t.aid === e.id))
-                        ? console.log(`视频已存在，跳过: ${e.title}`)
-                        : (Qe({
-                            id: e.id || e.bvid || Date.now().toString(),
-                            bvid: e.bvid,
-                            aid: e.id,
-                            cid: e.ugc?.first_cid,
-                            title: e.title,
-                            author: e.upper?.name || "未知作者",
-                            publishDate: e.pubdate || e.pubtime || e.ctime || e.created || 0,
-                            subtitleStatus: "未获取",
-                            subtitleText: null,
-                            view_count: e.stat?.view || 0,
-                            like_count: e.stat?.like || 0,
-                            mid: e.upper?.mid || 0,
-                          }),
-                          t++)
-                      : console.log(`跳过非视频内容: ${e.title}, 类型: ${e.type}`);
                   }),
-                  t
+                  n
                 );
-              })(e);
+              })(n, e);
               t > 0 ? Q(`成功添加${t}个视频到表格`) : K("没有找到可添加的视频");
-            } else K("收藏夹中没有视频");
+            } else K("合集中没有视频");
           } catch (e) {
-            (console.error("获取收藏夹出错:", e),
-              K("获取收藏夹内容失败: " + (e.message || "未知错误")));
+            (console.error("获取合集出错:", e),
+              K("获取合集内容失败: " + (e.message || "未知错误")));
           } finally {
             ((i.disabled = !1),
               (i.innerHTML =
                 '\n          <svg viewBox="0 0 24 24">\n            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />\n          </svg>\n          获取视频\n        '));
           }
+        })(t.mid, t.season_id));
+      }
+      if ("selection" === u) {
+        const t = Pe("selection", e);
+        if (!t) return;
+        return void (await (async function (e) {
+          (console.log(`开始获取视频分P: ${e}`),
+            (i.disabled = !0),
+            (i.innerHTML =
+              '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
+            Q("正在获取视频信息和分P列表..."));
+          try {
+            const t = `https://www.bilibili.com/video/${e}`,
+              n = await Ge(t);
+            if (!n || !n.success) throw new Error("无法获取主视频信息");
+            const o = await new Promise((t, n) => {
+              const o = setTimeout(() => {
+                n(new Error("请求超时，background.js没有及时响应"));
+              }, 15e3);
+              chrome.runtime.sendMessage({ action: "fetchVideoParts", videoId: e }, (e) => {
+                clearTimeout(o);
+                const s = chrome.runtime.lastError;
+                s ? n(s) : t(e);
+              });
+            });
+            if (!(o && o.success && o.data)) throw new Error(o?.message || "获取分P列表失败");
+            {
+              console.log("获取到分P列表:", o.data);
+              const e = o.data;
+              if (e && e.length > 0) {
+                Q(`成功获取${e.length}个分P视频`);
+                const t = (function (e, t) {
+                  if (!e || !Array.isArray(e) || 0 === e.length) return 0;
+                  let n = 0;
+                  return (
+                    e.forEach((e) => {
+                      const o = `${t.bvid}_${e.cid}`;
+                      q.find((t) => t.id === o || t.cid === e.cid) ||
+                        (Qe(
+                          {
+                            id: o,
+                            bvid: t.bvid,
+                            aid: t.aid,
+                            cid: e.cid,
+                            title: `${t.title} - P${e.page}【${e.part}】`,
+                            author: t.author,
+                            publishDate: t.publishDate,
+                            subtitleStatus: "未获取",
+                            subtitleText: null,
+                            view_count: t.view_count,
+                            like_count: t.like_count,
+                            mid: t.mid,
+                            duration: e.duration,
+                            page: e.page,
+                          },
+                          !1
+                        ) &&
+                          n++);
+                    }),
+                    n > 0 && et(),
+                    n
+                  );
+                })(e, n);
+                t > 0 ? Q(`成功添加${t}个分P视频到表格`) : K("没有找到可添加的视频或视频已存在");
+              } else K("该视频没有分P信息");
+            }
+          } catch (e) {
+            (console.error("获取视频分P出错:", e),
+              K("获取分P失败: " + (e.message || "未知错误")));
+          } finally {
+            ((i.disabled = !1),
+              (i.innerHTML =
+                '\n          <svg viewBox="0 0 24 24">\n            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />\n          </svg>\n          获取视频\n        '));
+          }
+        })(t));
+      }
+      const t = Pe("favorite", e);
+      if (t) {
+        (console.log("从URL中提取的收藏夹ID:", t),
+          (i.disabled = !0),
+          (i.innerHTML =
+            '\n        <svg viewBox="0 0 24 24" class="spin">\n          <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n        </svg>\n        获取中\n      '),
+          Q("正在获取收藏夹内容，请稍候..."));
+        try {
+          let e = [],
+            n = !0,
+            o = 1;
+          const s = 20;
+          for (; n;) {
+            (Q(`正在获取第${o}页收藏夹内容...`), console.log(`获取收藏夹第${o}页，每页${s}条`));
+            const i = await new Promise((e, n) => {
+              const i = setTimeout(() => {
+                n(new Error("请求超时，background.js没有及时响应"));
+              }, 15e3);
+              chrome.runtime.sendMessage(
+                { action: "fetchFavoriteList", mediaId: t, page: o, pageSize: s },
+                (t) => {
+                  clearTimeout(i);
+                  const o = chrome.runtime.lastError;
+                  if (o) return (console.error("发送消息时出错:", o), void n(o));
+                  e(t);
+                }
+              );
+            });
+            if (!(i && i.success && i.data)) {
+              (K(i?.message || "获取收藏夹内容失败"), console.error("获取收藏夹失败:", i));
+              break;
+            }
+            (console.log(`第${o}页收藏夹数据:`, i.data),
+              i.data.medias &&
+              i.data.medias.length > 0 &&
+              ((e = e.concat(i.data.medias)),
+                console.log(`当前已获取${e.length}个视频`),
+                Q(`已获取${e.length}个视频 (第${o}页)`)),
+              (n = !0 === i.data.has_more),
+              console.log(`是否有下一页: ${n}`),
+              n
+                ? (o++, await new Promise((e) => setTimeout(e, 300)))
+                : console.log("已到达最后一页，停止获取"));
+          }
+          if (e.length > 0) {
+            (Q(`成功获取收藏夹内容，共${e.length}个视频`),
+              console.log("完整收藏夹内容:", e),
+              document.getElementById("videoTableBody"));
+            const t = (function (e) {
+              if (!e || !Array.isArray(e) || 0 === e.length)
+                return (console.error("无效的视频数据"), 0);
+              let t = 0;
+              return (
+                e.forEach((e) => {
+                  2 === e.type
+                    ? q.find((t) => (e.bvid && t.bvid === e.bvid) || (e.id && t.aid === e.id))
+                      ? console.log(`视频已存在，跳过: ${e.title}`)
+                      : (Qe({
+                        id: e.id || e.bvid || Date.now().toString(),
+                        bvid: e.bvid,
+                        aid: e.id,
+                        cid: e.ugc?.first_cid,
+                        title: e.title,
+                        author: e.upper?.name || "未知作者",
+                        publishDate: e.pubdate || e.pubtime || e.ctime || e.created || 0,
+                        subtitleStatus: "未获取",
+                        subtitleText: null,
+                        view_count: e.stat?.view || 0,
+                        like_count: e.stat?.like || 0,
+                        mid: e.upper?.mid || 0,
+                      }),
+                        t++)
+                    : console.log(`跳过非视频内容: ${e.title}, 类型: ${e.type}`);
+                }),
+                t
+              );
+            })(e);
+            t > 0 ? Q(`成功添加${t}个视频到表格`) : K("没有找到可添加的视频");
+          } else K("收藏夹中没有视频");
+        } catch (e) {
+          (console.error("获取收藏夹出错:", e),
+            K("获取收藏夹内容失败: " + (e.message || "未知错误")));
+        } finally {
+          ((i.disabled = !1),
+            (i.innerHTML =
+              '\n          <svg viewBox="0 0 24 24">\n            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />\n          </svg>\n          获取视频\n        '));
         }
-      }),
+      }
+    }),
     E &&
-      (console.log("添加批量获取字幕按钮事件监听"),
+    (console.log("添加批量获取字幕按钮事件监听"),
       E.addEventListener("click", function () {
         (console.log("批量获取字幕按钮被点击"),
           (async function () {
@@ -1841,10 +1840,10 @@ document.addEventListener("DOMContentLoaded", function () {
                   if (
                     (i.success &&
                       ((q[e].cid = t.cid),
-                      (q[e].aid = t.aid),
-                      (q[e].isChargeExclusive = t.isChargeExclusive),
-                      (q[e].blockReason = t.blockReason)),
-                    i.isChargeExclusive)
+                        (q[e].aid = t.aid),
+                        (q[e].isChargeExclusive = t.isChargeExclusive),
+                        (q[e].blockReason = t.blockReason)),
+                      i.isChargeExclusive)
                   ) {
                     (ie(q[e]), s++, et());
                     continue;
@@ -1868,7 +1867,7 @@ document.addEventListener("DOMContentLoaded", function () {
                   });
                   if (
                     (console.log("获取字幕结果:", a),
-                    a &&
+                      a &&
                       a.success &&
                       Array.isArray(a.subtitleTracks) &&
                       a.subtitleTracks.length > 0)
@@ -1911,36 +1910,36 @@ document.addEventListener("DOMContentLoaded", function () {
                 N(!1);
               }, 1500),
               e &&
-                (console.log("恢复批量获取字幕按钮状态"),
+              (console.log("恢复批量获取字幕按钮状态"),
                 (e.disabled = !1),
                 (e.innerHTML =
                   '\n        <svg viewBox="0 0 24 24">\n          <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zM14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2z"/>\n        </svg>\n        获取字幕\n      ')),
               n > 0 &&
-                (function (e = 1) {
-                  chrome.storage.local.get(["extractCount", "hasConverted"], function (t) {
-                    if (t.hasConverted) return;
-                    let n = t.extractCount || 0;
-                    ((n += e),
-                      chrome.storage.local.set({ extractCount: n }),
-                      console.log("当前解析次数:", n));
-                    const o = n - e,
-                      s = [100, 200, 500];
-                    let i = !1,
-                      r = 0;
-                    for (const e of s)
-                      if (o < e && n >= e) {
-                        ((i = !0), (r = e));
-                        break;
-                      }
-                    if (!i && n >= 1e3) {
-                      const e = Math.floor(o / 1e3),
-                        t = Math.floor(n / 1e3);
-                      t > e && ((i = !0), (r = 1e3 * t));
+              (function (e = 1) {
+                chrome.storage.local.get(["extractCount", "hasConverted"], function (t) {
+                  if (t.hasConverted) return;
+                  let n = t.extractCount || 0;
+                  ((n += e),
+                    chrome.storage.local.set({ extractCount: n }),
+                    console.log("当前解析次数:", n));
+                  const o = n - e,
+                    s = [100, 200, 500];
+                  let i = !1,
+                    r = 0;
+                  for (const e of s)
+                    if (o < e && n >= e) {
+                      ((i = !0), (r = e));
+                      break;
                     }
-                    if (i) {
-                    }
-                  });
-                })(n));
+                  if (!i && n >= 1e3) {
+                    const e = Math.floor(o / 1e3),
+                      t = Math.floor(n / 1e3);
+                    t > e && ((i = !0), (r = 1e3 * t));
+                  }
+                  if (i) {
+                  }
+                });
+              })(n));
             const r = ae(),
               a =
                 r > 0
@@ -1985,109 +1984,109 @@ document.addEventListener("DOMContentLoaded", function () {
           if (
             (O ||
               (n = await (e.length,
-              new Promise((e) => {
-                const t = document.createElement("div");
-                ((t.style.position = "fixed"),
-                  (t.style.top = "0"),
-                  (t.style.left = "0"),
-                  (t.style.width = "100%"),
-                  (t.style.height = "100%"),
-                  (t.style.backgroundColor = "rgba(0, 0, 0, 0.5)"),
-                  (t.style.display = "flex"),
-                  (t.style.justifyContent = "center"),
-                  (t.style.alignItems = "center"),
-                  (t.style.zIndex = "2000"),
-                  (t.style.backdropFilter = "blur(3px)"));
-                const n = document.createElement("div");
-                ((n.style.backgroundColor = "white"),
-                  (n.style.borderRadius = "14px"),
-                  (n.style.padding = "22px"),
-                  (n.style.width = "420px"),
-                  (n.style.maxWidth = "92%"),
-                  (n.style.boxShadow = "0 10px 25px rgba(0, 0, 0, 0.15)"));
-                const o = document.createElement("h3");
-                ((o.textContent = "转写提醒"),
-                  (o.style.margin = "0 0 10px 0"),
-                  (o.style.color = "#222"),
-                  (o.style.fontSize = "18px"));
-                const s = document.createElement("ol");
-                ((s.style.margin = "0"),
-                  (s.style.paddingLeft = "20px"),
-                  (s.style.color = "#333"),
-                  (s.style.fontSize = "14px"),
-                  (s.style.lineHeight = "1.75"),
-                  (s.style.textAlign = "left"),
-                  [
-                    { text: "转写准确率在 95% 左右，作为 AI 知识库基本够用" },
-                    { text: "首次转写需要加载模型，第一次会更慢" },
-                    { text: "转写速度和转写效果与本地电脑配置有关" },
-                    {
-                      html: '转写过程中<span style="color: var(--rose); font-weight: 600;">请勿关闭插件侧边栏</span>',
-                    },
-                    { text: "转写耗时可能较长，请耐心等待" },
-                  ].forEach((e) => {
-                    const t = document.createElement("li");
-                    (e.html ? (t.innerHTML = e.html) : (t.textContent = e.text),
-                      (t.style.marginBottom = "6px"),
-                      s.appendChild(t));
-                  }));
-                const i = document.createElement("div");
-                ((i.style.display = "flex"),
-                  (i.style.justifyContent = "flex-end"),
-                  (i.style.gap = "12px"),
-                  (i.style.marginTop = "18px"));
-                const r = document.createElement("label");
-                ((r.style.display = "flex"),
-                  (r.style.alignItems = "center"),
-                  (r.style.gap = "8px"),
-                  (r.style.marginTop = "16px"),
-                  (r.style.color = "#666"),
-                  (r.style.fontSize = "13px"),
-                  (r.style.cursor = "pointer"));
-                const a = document.createElement("input");
-                ((a.type = "checkbox"),
-                  (a.style.width = "14px"),
-                  (a.style.height = "14px"),
-                  (a.style.cursor = "pointer"));
-                const l = document.createElement("span");
-                ((l.textContent = "下次不再提示"), r.appendChild(a), r.appendChild(l));
-                const c = document.createElement("button");
-                ((c.textContent = "取消"),
-                  (c.style.padding = "10px 18px"),
-                  (c.style.backgroundColor = "#f0f2f5"),
-                  (c.style.color = "#333"),
-                  (c.style.border = "none"),
-                  (c.style.borderRadius = "8px"),
-                  (c.style.cursor = "pointer"),
-                  (c.style.fontWeight = "500"));
-                const u = document.createElement("button");
-                function d(n) {
-                  (t.parentNode && document.body.removeChild(t), e(n));
-                }
-                ((u.textContent = "确认转写"),
-                  (u.style.padding = "10px 18px"),
-                  (u.style.background = "linear-gradient(to right, #722ed1, #722ed1)"),
-                  (u.style.color = "white"),
-                  (u.style.border = "none"),
-                  (u.style.borderRadius = "8px"),
-                  (u.style.cursor = "pointer"),
-                  (u.style.fontWeight = "600"),
-                  (u.style.boxShadow = "0 4px 12px rgba(114, 46, 209, 0.25)"),
-                  c.addEventListener("click", () => d({ confirmed: !1, skipFuture: !1 })),
-                  u.addEventListener("click", () => d({ confirmed: !0, skipFuture: a.checked })),
-                  t.addEventListener("click", (e) => {
-                    e.target === t && d({ confirmed: !1, skipFuture: !1 });
-                  }),
-                  i.appendChild(c),
-                  i.appendChild(u),
-                  n.appendChild(o),
-                  n.appendChild(s),
-                  n.appendChild(r),
-                  n.appendChild(i),
-                  t.appendChild(n),
-                  document.body.appendChild(t));
-              }))),
-            n.confirmed)
+                new Promise((e) => {
+                  const t = document.createElement("div");
+                  ((t.style.position = "fixed"),
+                    (t.style.top = "0"),
+                    (t.style.left = "0"),
+                    (t.style.width = "100%"),
+                    (t.style.height = "100%"),
+                    (t.style.backgroundColor = "rgba(0, 0, 0, 0.5)"),
+                    (t.style.display = "flex"),
+                    (t.style.justifyContent = "center"),
+                    (t.style.alignItems = "center"),
+                    (t.style.zIndex = "2000"),
+                    (t.style.backdropFilter = "blur(3px)"));
+                  const n = document.createElement("div");
+                  ((n.style.backgroundColor = "white"),
+                    (n.style.borderRadius = "14px"),
+                    (n.style.padding = "22px"),
+                    (n.style.width = "420px"),
+                    (n.style.maxWidth = "92%"),
+                    (n.style.boxShadow = "0 10px 25px rgba(0, 0, 0, 0.15)"));
+                  const o = document.createElement("h3");
+                  ((o.textContent = "转写提醒"),
+                    (o.style.margin = "0 0 10px 0"),
+                    (o.style.color = "#222"),
+                    (o.style.fontSize = "18px"));
+                  const s = document.createElement("ol");
+                  ((s.style.margin = "0"),
+                    (s.style.paddingLeft = "20px"),
+                    (s.style.color = "#333"),
+                    (s.style.fontSize = "14px"),
+                    (s.style.lineHeight = "1.75"),
+                    (s.style.textAlign = "left"),
+                    [
+                      { text: "转写准确率在 95% 左右，作为 AI 知识库基本够用" },
+                      { text: "首次转写需要加载模型，第一次会更慢" },
+                      { text: "转写速度和转写效果与本地电脑配置有关" },
+                      {
+                        html: '转写过程中<span style="color: var(--rose); font-weight: 600;">请勿关闭插件侧边栏</span>',
+                      },
+                      { text: "转写耗时可能较长，请耐心等待" },
+                    ].forEach((e) => {
+                      const t = document.createElement("li");
+                      (e.html ? (t.innerHTML = e.html) : (t.textContent = e.text),
+                        (t.style.marginBottom = "6px"),
+                        s.appendChild(t));
+                    }));
+                  const i = document.createElement("div");
+                  ((i.style.display = "flex"),
+                    (i.style.justifyContent = "flex-end"),
+                    (i.style.gap = "12px"),
+                    (i.style.marginTop = "18px"));
+                  const r = document.createElement("label");
+                  ((r.style.display = "flex"),
+                    (r.style.alignItems = "center"),
+                    (r.style.gap = "8px"),
+                    (r.style.marginTop = "16px"),
+                    (r.style.color = "#666"),
+                    (r.style.fontSize = "13px"),
+                    (r.style.cursor = "pointer"));
+                  const a = document.createElement("input");
+                  ((a.type = "checkbox"),
+                    (a.style.width = "14px"),
+                    (a.style.height = "14px"),
+                    (a.style.cursor = "pointer"));
+                  const l = document.createElement("span");
+                  ((l.textContent = "下次不再提示"), r.appendChild(a), r.appendChild(l));
+                  const c = document.createElement("button");
+                  ((c.textContent = "取消"),
+                    (c.style.padding = "10px 18px"),
+                    (c.style.backgroundColor = "#f0f2f5"),
+                    (c.style.color = "#333"),
+                    (c.style.border = "none"),
+                    (c.style.borderRadius = "8px"),
+                    (c.style.cursor = "pointer"),
+                    (c.style.fontWeight = "500"));
+                  const u = document.createElement("button");
+                  function d(n) {
+                    (t.parentNode && document.body.removeChild(t), e(n));
+                  }
+                  ((u.textContent = "确认转写"),
+                    (u.style.padding = "10px 18px"),
+                    (u.style.background = "linear-gradient(to right, #722ed1, #722ed1)"),
+                    (u.style.color = "white"),
+                    (u.style.border = "none"),
+                    (u.style.borderRadius = "8px"),
+                    (u.style.cursor = "pointer"),
+                    (u.style.fontWeight = "600"),
+                    (u.style.boxShadow = "0 4px 12px rgba(114, 46, 209, 0.25)"),
+                    c.addEventListener("click", () => d({ confirmed: !1, skipFuture: !1 })),
+                    u.addEventListener("click", () => d({ confirmed: !0, skipFuture: a.checked })),
+                    t.addEventListener("click", (e) => {
+                      e.target === t && d({ confirmed: !1, skipFuture: !1 });
+                    }),
+                    i.appendChild(c),
+                    i.appendChild(u),
+                    n.appendChild(o),
+                    n.appendChild(s),
+                    n.appendChild(r),
+                    n.appendChild(i),
+                    t.appendChild(n),
+                    document.body.appendChild(t));
+                }))),
+              n.confirmed)
           ) {
             (n.skipFuture &&
               ((O = !0), chrome.storage.local.set({ skipTranscribeConfirmDialog: !0 })),
@@ -2116,7 +2115,7 @@ document.addEventListener("DOMContentLoaded", function () {
               })();
               (console.log("B站 标签页:", t?.url, "ID:", t?.id),
                 t ||
-                  (console.warn("未找到已打开的 B站页面标签页，将尝试直接下载音频"),
+                (console.warn("未找到已打开的 B站页面标签页，将尝试直接下载音频"),
                   K(
                     "未找到已打开的 B站页面，将尝试直接下载音频；若失败请先打开任意 B站页面后重试"
                   )));
@@ -2131,8 +2130,8 @@ document.addEventListener("DOMContentLoaded", function () {
                   if (
                     (e.success &&
                       ((r.isChargeExclusive = !!e.info?.isChargeExclusive),
-                      (r.blockReason = e.info?.blockReason)),
-                    e.isChargeExclusive)
+                        (r.blockReason = e.info?.blockReason)),
+                      e.isChargeExclusive)
                   ) {
                     (ie(r), s++, et());
                     continue;
@@ -2143,9 +2142,9 @@ document.addEventListener("DOMContentLoaded", function () {
                   }
                   if (
                     ((r.subtitleStatus = "转写中"),
-                    et(),
-                    Be(0, `准备转写：${r.title}`),
-                    !(await _e(r)))
+                      et(),
+                      Be(0, `准备转写：${r.title}`),
+                      !(await _e(r)))
                   ) {
                     ((r.subtitleStatus = "信息不完整: 无法准确匹配CID"), o++, et());
                     continue;
@@ -2224,13 +2223,13 @@ document.addEventListener("DOMContentLoaded", function () {
         ? console.warn("音频转字幕按钮未找到")
         : console.log("商店版配置已关闭音频转字幕入口"),
     t &&
-      chrome.runtime.onMessage.addListener(
-        (e, t, n) => (
-          "transcribeProgress" === e.action &&
-            (console.log("收到转写进度:", e), Be(e.progress || 0, e.message || "处理中...")),
-          !0
-        )
-      ));
+    chrome.runtime.onMessage.addListener(
+      (e, t, n) => (
+        "transcribeProgress" === e.action &&
+        (console.log("收到转写进度:", e), Be(e.progress || 0, e.message || "处理中...")),
+        !0
+      )
+    ));
   const mt = 17,
     ht = 20,
     ft = ["YouTube", "Python", "ChatGPT", "AIGC", "AI工具", "AI", "B站", "UP主", "up主"],
@@ -2455,14 +2454,14 @@ document.addEventListener("DOMContentLoaded", function () {
       (e.length <= 2
         ? It(e.slice(-1)) || !n || n.length >= o - 2
         : !!(
-            e.length <= 4 &&
-            ((s = e),
+          e.length <= 4 &&
+          ((s = e),
             /^(而且|但是|然后|所以|因此|不过|另外|接着|于是|那么|并且|以及|和|与|及|并|而)/.test(
               s || ""
             ))
-          ) ||
-          !!(e.length <= 4 && It(e.slice(-1))) ||
-          !!(e.length <= 8 && At(e.slice(-1))))
+        ) ||
+        !!(e.length <= 4 && It(e.slice(-1))) ||
+        !!(e.length <= 8 && At(e.slice(-1))))
     );
     var s;
   }
@@ -2494,296 +2493,295 @@ document.addEventListener("DOMContentLoaded", function () {
     return Ct(n, Math.min(ht, t + 2)).join("\n");
   }),
     $ &&
-      $.addEventListener("click", async function () {
-        try {
-          if ((console.log("开始批量导出字幕"), 0 === q.length))
-            return void K("表格为空，无法导出");
-          const e = q.filter((e) => oe(e));
-          if (0 === e.length) return void K("没有可导出的字幕，请先获取字幕");
-          const t = (function () {
-              const e = Ot?.dataset.value,
-                t = document
-                  .querySelector("#formatSelectDropdown .custom-select-option.selected")
-                  ?.getAttribute("data-value");
-              return h(e || t || Pt);
-            })(),
-            n = f(Ft);
-          if ("zip" === n && "undefined" == typeof JSZip)
-            return (
-              console.error("JSZip库未加载，无法执行ZIP导出"),
-              void K("JSZip库未加载，无法执行ZIP导出。请确保jszip.min.js文件已正确加载")
-            );
-          (console.log(`使用默认导出格式: ${t}，导出模式: ${n}`),
-            (async function (e, t, n = "zip") {
-              try {
-                const o = "zip" === f(n),
-                  s = document.getElementById("exportTableBtn");
-                (s &&
-                  ((s.disabled = !0),
+    $.addEventListener("click", async function () {
+      try {
+        if ((console.log("开始批量导出字幕"), 0 === q.length))
+          return void K("表格为空，无法导出");
+        const e = q.filter((e) => oe(e));
+        if (0 === e.length) return void K("没有可导出的字幕，请先获取字幕");
+        const t = (function () {
+          const e = Ot?.dataset.value,
+            t = document
+              .querySelector("#formatSelectDropdown .custom-select-option.selected")
+              ?.getAttribute("data-value");
+          return h(e || t || Pt);
+        })(),
+          n = f(Ft);
+        if ("zip" === n && "undefined" == typeof JSZip)
+          return (
+            console.error("JSZip库未加载，无法执行ZIP导出"),
+            void K("JSZip库未加载，无法执行ZIP导出。请确保jszip.min.js文件已正确加载")
+          );
+        (console.log(`使用默认导出格式: ${t}，导出模式: ${n}`),
+          (async function (e, t, n = "zip") {
+            try {
+              const o = "zip" === f(n),
+                s = document.getElementById("exportTableBtn");
+              (s &&
+                ((s.disabled = !0),
                   (s.innerHTML =
                     '\n          <svg viewBox="0 0 24 24" class="spin">\n            <path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/>\n          </svg>\n          导出中...\n        ')),
-                  N(!0),
-                  P(0, "准备导出字幕..."));
-                const i = (function (e, t) {
-                  const n = new Set(),
-                    o = [];
-                  return (
-                    e.forEach((e) => {
-                      const s = (function (e, t) {
-                        const n = e.title.replace(/[\\/:*?"<>|]/g, "_"),
-                          o = e.author ? e.author.replace(/[\\/:*?"<>|]/g, "_") : "unknown";
-                        let s = "";
-                        if (e.publishDate) {
-                          const t = tt(e.publishDate);
-                          t && "-" !== t && (s = t);
+                N(!0),
+                P(0, "准备导出字幕..."));
+              const i = (function (e, t) {
+                const n = new Set(),
+                  o = [];
+                return (
+                  e.forEach((e) => {
+                    const s = (function (e, t) {
+                      const n = e.title.replace(/[\\/:*?"<>|]/g, "_"),
+                        o = e.author ? e.author.replace(/[\\/:*?"<>|]/g, "_") : "unknown";
+                      let s = "";
+                      if (e.publishDate) {
+                        const t = tt(e.publishDate);
+                        t && "-" !== t && (s = t);
+                      }
+                      return (function (e, t, n, o, s = sn) {
+                        const i = n ? `【${n}】` : "",
+                          r = "—";
+                        switch (s) {
+                          case "author-date-title":
+                            return `【${e}】${i ? r + i : ""}${r}${t}.${o}`;
+                          case "title-author-date":
+                            return `${t}${r}【${e}】${i ? r + i : ""}.${o}`;
+                          case "title-date":
+                            return `${t}${i ? r + i : ""}.${o}`;
+                          case "date-title":
+                            return `${i ? i + r : ""}${t}.${o}`;
+                          default:
+                            return `【${e}】${r}${t}${i ? r + i : ""}.${o}`;
                         }
-                        return (function (e, t, n, o, s = sn) {
-                          const i = n ? `【${n}】` : "",
-                            r = "—";
-                          switch (s) {
-                            case "author-date-title":
-                              return `【${e}】${i ? r + i : ""}${r}${t}.${o}`;
-                            case "title-author-date":
-                              return `${t}${r}【${e}】${i ? r + i : ""}.${o}`;
-                            case "title-date":
-                              return `${t}${i ? r + i : ""}.${o}`;
-                            case "date-title":
-                              return `${i ? i + r : ""}${t}.${o}`;
-                            default:
-                              return `【${e}】${r}${t}${i ? r + i : ""}.${o}`;
-                          }
-                        })(o, n, s, t);
-                      })(e, t);
-                      te(e)
-                        ? ve(e).forEach((i) => {
-                            const r = ge(i),
-                              a = rt(
-                                (function (e, t, n) {
-                                  const o = (function (e) {
-                                      return (
-                                        String(e || "字幕")
-                                          .replace(/[\\/:*?"<>|]/g, "_")
-                                          .trim() || "字幕"
-                                      );
-                                    })(t),
-                                    s = `.${n}`;
-                                  return e.endsWith(s)
-                                    ? `${e.slice(0, -s.length)}-${o}${s}`
-                                    : `${e}-${o}`;
-                                })(s, r, t),
-                                n
-                              );
-                            o.push({ video: e, track: i, languageName: r, fileName: a });
-                          })
-                        : o.push({ video: e, track: null, languageName: "", fileName: rt(s, n) });
-                    }),
-                    o
-                  );
-                })(e, t);
-                if (0 === i.length)
-                  return (K("没有可导出的字幕语言，请先选择字幕语言"), N(!1), void at(s));
-                Q(
-                  `开始批量导出${t.toUpperCase()}字幕，共 ${i.length} 个文件${o ? "，将打包为ZIP压缩包" : ""}`
+                      })(o, n, s, t);
+                    })(e, t);
+                    te(e)
+                      ? ve(e).forEach((i) => {
+                        const r = ge(i),
+                          a = rt(
+                            (function (e, t, n) {
+                              const o = (function (e) {
+                                return (
+                                  String(e || "字幕")
+                                    .replace(/[\\/:*?"<>|]/g, "_")
+                                    .trim() || "字幕"
+                                );
+                              })(t),
+                                s = `.${n}`;
+                              return e.endsWith(s)
+                                ? `${e.slice(0, -s.length)}-${o}${s}`
+                                : `${e}-${o}`;
+                            })(s, r, t),
+                            n
+                          );
+                        o.push({ video: e, track: i, languageName: r, fileName: a });
+                      })
+                      : o.push({ video: e, track: null, languageName: "", fileName: rt(s, n) });
+                  }),
+                  o
                 );
-                const r = o ? new JSZip() : null;
-                let a = 0,
-                  l = 0;
-                for (const [e, n] of i.entries())
-                  try {
-                    const { video: s, track: l, fileName: c } = n,
-                      u = (l ? await Me(s, l) : s).subtitleText;
-                    let d;
-                    ((d = "srt" === t ? dt(u) : gt(u, l ? me(l) : s.transcribedLanguage)),
-                      "srt" !== t && (await st(s), (d = it(d, s))),
-                      o ? r.file(c, d) : (await ct(c, d, t), await ut(50)),
-                      a++,
-                      P(Math.floor(((e + 1) / i.length) * 100), `已处理 ${a}/${i.length} 个字幕`));
-                  } catch (e) {
-                    (console.error("导出字幕失败:", e), l++);
-                  }
-                if (0 === a) return (N(!1), at(s), void K(`导出失败，${l} 个字幕文件未能生成`));
-                if (o) {
-                  P(100, "压缩文件中...");
-                  const e = await r.generateAsync({ type: "blob" });
-                  await ct(
-                    (function (e) {
-                      const t = new Date();
-                      return `SmartExtract_${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}-${String(t.getHours()).padStart(2, "0")}-${String(t.getMinutes()).padStart(2, "0")}-${String(t.getSeconds()).padStart(2, "0")}_${e.toUpperCase()}.zip`;
-                    })(t),
-                    e
-                  );
-                } else P(100, "已触发文件下载");
-                (setTimeout(() => {
-                  N(!1);
-                }, 1500),
-                  at(s),
-                  Q(
-                    0 === l
-                      ? o
-                        ? `成功导出 ${a} 个${t.toUpperCase()}字幕文件到ZIP压缩包`
-                        : `成功导出 ${a} 个${t.toUpperCase()}字幕文件`
-                      : `导出完成，成功: ${a}，失败: ${l}`
-                  ));
-              } catch (e) {
-                (console.error("批量导出字幕错误:", e),
-                  K("批量导出字幕失败: " + (e.message || "未知错误")),
-                  N(!1),
-                  at(document.getElementById("exportTableBtn")));
-              }
-            })(e, t, n));
-        } catch (e) {
-          (console.error("批量导出字幕外层错误:", e),
-            K("批量导出字幕失败: " + (e.message || "未知错误")),
-            N(!1));
-        }
-      }),
+              })(e, t);
+              if (0 === i.length)
+                return (K("没有可导出的字幕语言，请先选择字幕语言"), N(!1), void at(s));
+              Q(
+                `开始批量导出${t.toUpperCase()}字幕，共 ${i.length} 个文件${o ? "，将打包为ZIP压缩包" : ""}`
+              );
+              const r = o ? new JSZip() : null;
+              let a = 0,
+                l = 0;
+              for (const [e, n] of i.entries())
+                try {
+                  const { video: s, track: l, fileName: c } = n,
+                    u = (l ? await Me(s, l) : s).subtitleText;
+                  let d;
+                  ((d = "srt" === t ? dt(u) : gt(u, l ? me(l) : s.transcribedLanguage)),
+                    "srt" !== t && (await st(s), (d = it(d, s))),
+                    o ? r.file(c, d) : (await ct(c, d, t), await ut(50)),
+                    a++,
+                    P(Math.floor(((e + 1) / i.length) * 100), `已处理 ${a}/${i.length} 个字幕`));
+                } catch (e) {
+                  (console.error("导出字幕失败:", e), l++);
+                }
+              if (0 === a) return (N(!1), at(s), void K(`导出失败，${l} 个字幕文件未能生成`));
+              if (o) {
+                P(100, "压缩文件中...");
+                const e = await r.generateAsync({ type: "blob" });
+                await ct(
+                  (function (e) {
+                    const t = new Date();
+                    return `SmartExtract_${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}-${String(t.getHours()).padStart(2, "0")}-${String(t.getMinutes()).padStart(2, "0")}-${String(t.getSeconds()).padStart(2, "0")}_${e.toUpperCase()}.zip`;
+                  })(t),
+                  e
+                );
+              } else P(100, "已触发文件下载");
+              (setTimeout(() => {
+                N(!1);
+              }, 1500),
+                at(s),
+                Q(
+                  0 === l
+                    ? o
+                      ? `成功导出 ${a} 个${t.toUpperCase()}字幕文件到ZIP压缩包`
+                      : `成功导出 ${a} 个${t.toUpperCase()}字幕文件`
+                    : `导出完成，成功: ${a}，失败: ${l}`
+                ));
+            } catch (e) {
+              (console.error("批量导出字幕错误:", e),
+                K("批量导出字幕失败: " + (e.message || "未知错误")),
+                N(!1),
+                at(document.getElementById("exportTableBtn")));
+            }
+          })(e, t, n));
+      } catch (e) {
+        (console.error("批量导出字幕外层错误:", e),
+          K("批量导出字幕失败: " + (e.message || "未知错误")),
+          N(!1));
+      }
+    }),
     C &&
-      C.addEventListener("click", async function () {
-        0 !== q.length
-          ? (await new Promise((e) => {
-              const t = document.createElement("div");
-              ((t.style.position = "fixed"),
-                (t.style.top = "0"),
-                (t.style.left = "0"),
-                (t.style.width = "100%"),
-                (t.style.height = "100%"),
-                (t.style.backgroundColor = "rgba(0, 0, 0, 0.5)"),
-                (t.style.display = "flex"),
-                (t.style.justifyContent = "center"),
-                (t.style.alignItems = "center"),
-                (t.style.zIndex = "2000"),
-                (t.style.backdropFilter = "blur(3px)"));
-              const n = document.createElement("div");
-              ((n.style.backgroundColor = "white"),
-                (n.style.borderRadius = "14px"),
-                (n.style.padding = "22px"),
-                (n.style.width = "400px"),
-                (n.style.maxWidth = "92%"),
-                (n.style.boxShadow = "0 10px 25px rgba(0, 0, 0, 0.15)"));
-              const o = document.createElement("h3");
-              ((o.textContent = "确认清空表格"),
-                (o.style.margin = "0 0 10px 0"),
-                (o.style.color = "#222"),
-                (o.style.fontSize = "18px"));
-              const s = document.createElement("p");
-              ((s.textContent = "清空后，当前表格中的视频列表和字幕状态都会被移除。"),
-                (s.style.margin = "0"),
-                (s.style.color = "#555"),
-                (s.style.fontSize = "14px"),
-                (s.style.lineHeight = "1.7"));
-              const i = document.createElement("div");
-              ((i.style.display = "flex"),
-                (i.style.justifyContent = "flex-end"),
-                (i.style.gap = "12px"),
-                (i.style.marginTop = "20px"));
-              const r = document.createElement("button");
-              ((r.textContent = "取消"),
-                (r.style.padding = "10px 18px"),
-                (r.style.backgroundColor = "#f0f2f5"),
-                (r.style.color = "#333"),
-                (r.style.border = "none"),
-                (r.style.borderRadius = "8px"),
-                (r.style.cursor = "pointer"),
-                (r.style.fontWeight = "500"));
-              const a = document.createElement("button");
-              function l(n) {
-                (t.parentNode && document.body.removeChild(t), e(n));
-              }
-              ((a.textContent = "确认清空"),
-                (a.style.padding = "10px 18px"),
-                (a.style.background = "linear-gradient(to right, #ff7875, #ff4d4f)"),
-                (a.style.color = "white"),
-                (a.style.border = "none"),
-                (a.style.borderRadius = "8px"),
-                (a.style.cursor = "pointer"),
-                (a.style.fontWeight = "600"),
-                (a.style.boxShadow = "0 4px 12px rgba(255, 77, 79, 0.22)"),
-                r.addEventListener("click", () => l(!1)),
-                a.addEventListener("click", () => l(!0)),
-                t.addEventListener("click", (e) => {
-                  e.target === t && l(!1);
-                }),
-                i.appendChild(r),
-                i.appendChild(a),
-                n.appendChild(o),
-                n.appendChild(s),
-                n.appendChild(i),
-                t.appendChild(n),
-                document.body.appendChild(t));
-            })) && ((q = []), et(), Q("表格已清空"))
-          : K("表格已经是空的");
-      }),
+    C.addEventListener("click", async function () {
+      0 !== q.length
+        ? (await new Promise((e) => {
+          const t = document.createElement("div");
+          ((t.style.position = "fixed"),
+            (t.style.top = "0"),
+            (t.style.left = "0"),
+            (t.style.width = "100%"),
+            (t.style.height = "100%"),
+            (t.style.backgroundColor = "rgba(0, 0, 0, 0.5)"),
+            (t.style.display = "flex"),
+            (t.style.justifyContent = "center"),
+            (t.style.alignItems = "center"),
+            (t.style.zIndex = "2000"),
+            (t.style.backdropFilter = "blur(3px)"));
+          const n = document.createElement("div");
+          ((n.style.backgroundColor = "white"),
+            (n.style.borderRadius = "14px"),
+            (n.style.padding = "22px"),
+            (n.style.width = "400px"),
+            (n.style.maxWidth = "92%"),
+            (n.style.boxShadow = "0 10px 25px rgba(0, 0, 0, 0.15)"));
+          const o = document.createElement("h3");
+          ((o.textContent = "确认清空表格"),
+            (o.style.margin = "0 0 10px 0"),
+            (o.style.color = "#222"),
+            (o.style.fontSize = "18px"));
+          const s = document.createElement("p");
+          ((s.textContent = "清空后，当前表格中的视频列表和字幕状态都会被移除。"),
+            (s.style.margin = "0"),
+            (s.style.color = "#555"),
+            (s.style.fontSize = "14px"),
+            (s.style.lineHeight = "1.7"));
+          const i = document.createElement("div");
+          ((i.style.display = "flex"),
+            (i.style.justifyContent = "flex-end"),
+            (i.style.gap = "12px"),
+            (i.style.marginTop = "20px"));
+          const r = document.createElement("button");
+          ((r.textContent = "取消"),
+            (r.style.padding = "10px 18px"),
+            (r.style.backgroundColor = "#f0f2f5"),
+            (r.style.color = "#333"),
+            (r.style.border = "none"),
+            (r.style.borderRadius = "8px"),
+            (r.style.cursor = "pointer"),
+            (r.style.fontWeight = "500"));
+          const a = document.createElement("button");
+          function l(n) {
+            (t.parentNode && document.body.removeChild(t), e(n));
+          }
+          ((a.textContent = "确认清空"),
+            (a.style.padding = "10px 18px"),
+            (a.style.background = "linear-gradient(to right, #ff7875, #ff4d4f)"),
+            (a.style.color = "white"),
+            (a.style.border = "none"),
+            (a.style.borderRadius = "8px"),
+            (a.style.cursor = "pointer"),
+            (a.style.fontWeight = "600"),
+            (a.style.boxShadow = "0 4px 12px rgba(255, 77, 79, 0.22)"),
+            r.addEventListener("click", () => l(!1)),
+            a.addEventListener("click", () => l(!0)),
+            t.addEventListener("click", (e) => {
+              e.target === t && l(!1);
+            }),
+            i.appendChild(r),
+            i.appendChild(a),
+            n.appendChild(o),
+            n.appendChild(s),
+            n.appendChild(i),
+            t.appendChild(n),
+            document.body.appendChild(t));
+        })) && ((q = []), et(), Q("表格已清空"))
+        : K("表格已经是空的");
+    }),
     sendBtn &&
-      sendBtn.addEventListener("click", async function () {
-        const withSubs = q.filter((e) => oe(e));
-        if (0 === withSubs.length)
-          return void K("没有可发送的字幕，请先获取字幕");
-        if (1 === withSubs.length) {
-          const t = withSubs[0];
+    sendBtn.addEventListener("click", async function () {
+      const withSubs = q.filter((e) => oe(e));
+      if (0 === withSubs.length)
+        return void K("没有可发送的字幕，请先获取字幕");
+      if (1 === withSubs.length) {
+        const t = withSubs[0];
+        try {
+          let n = t.subtitleText,
+            o = ne(t) ? t.transcribedLanguage : null;
+          if (te(t)) {
+            const s = ve(t);
+            if (1 !== s.length) return void K("选择单个语言后可发送");
+            ((n = (await Me(t, s[0])).subtitleText), (o = me(s[0])));
+          }
+          let i = gt(n, o);
+          (await st(t), (i = it(i, t)));
+          const r = `https://www.bilibili.com/video/${t.bvid}${t.page && t.page > 1 ? `?p=${t.page}` : ""
+            }`;
+          const a = await chrome.runtime.sendMessage({
+            action: "sendSubtitlesToSmartDraw",
+            transcriptText: i,
+            sourceTitle: t.title || "",
+            sourceUrl: r,
+          });
+          a && a.success
+            ? Q("已发送字幕到 SmartDraw")
+            : K(a && a.message ? a.message : "发送失败");
+        } catch (e) {
+          (console.error("发送字幕失败:", e),
+            K("发送失败: " + (e.message || "未知错误")));
+        }
+        return;
+      }
+      // 多个视频：合并所有字幕，按视频标题分隔
+      try {
+        const parts = [];
+        for (const t of withSubs) {
           try {
             let n = t.subtitleText,
               o = ne(t) ? t.transcribedLanguage : null;
             if (te(t)) {
               const s = ve(t);
-              if (1 !== s.length) return void K("选择单个语言后可发送");
-              ((n = (await Me(t, s[0])).subtitleText), (o = me(s[0])));
+              if (s.length > 0) {
+                ((n = (await Me(t, s[0])).subtitleText), (o = me(s[0])));
+              }
             }
             let i = gt(n, o);
             (await st(t), (i = it(i, t)));
-            const r = `https://www.bilibili.com/video/${t.bvid}${
-              t.page && t.page > 1 ? `?p=${t.page}` : ""
-            }`;
-            const a = await chrome.runtime.sendMessage({
-              action: "sendSubtitlesToSmartDraw",
-              transcriptText: i,
-              sourceTitle: t.title || "",
-              sourceUrl: r,
-            });
-            a && a.success
-              ? Q("已发送字幕到 SmartDraw")
-              : K(a && a.message ? a.message : "发送失败");
+            parts.push(`【${t.title || "未命名视频"}】\n${i}`);
           } catch (e) {
-            (console.error("发送字幕失败:", e),
-              K("发送失败: " + (e.message || "未知错误")));
+            console.error("合并字幕失败，跳过该视频:", t.title, e);
           }
-          return;
         }
-        // 多个视频：合并所有字幕，按视频标题分隔
-        try {
-          const parts = [];
-          for (const t of withSubs) {
-            try {
-              let n = t.subtitleText,
-                o = ne(t) ? t.transcribedLanguage : null;
-              if (te(t)) {
-                const s = ve(t);
-                if (s.length > 0) {
-                  ((n = (await Me(t, s[0])).subtitleText), (o = me(s[0])));
-                }
-              }
-              let i = gt(n, o);
-              (await st(t), (i = it(i, t)));
-              parts.push(`【${t.title || "未命名视频"}】\n${i}`);
-            } catch (e) {
-              console.error("合并字幕失败，跳过该视频:", t.title, e);
-            }
-          }
-          if (0 === parts.length) return void K("没有可发送的字幕内容");
-          const transcriptText = parts.join("\n\n");
-          const a = await chrome.runtime.sendMessage({
-            action: "sendSubtitlesToSmartDraw",
-            transcriptText: transcriptText,
-            sourceTitle: `批量字幕（${withSubs.length} 个视频）`,
-            sourceUrl: "",
-          });
-          a && a.success
-            ? Q(`已发送 ${withSubs.length} 个视频的字幕到 SmartDraw`)
-            : K(a && a.message ? a.message : "发送失败");
-        } catch (e) {
-          (console.error("批量发送字幕失败:", e),
-            K("发送失败: " + (e.message || "未知错误")));
-        }
-      }));
+        if (0 === parts.length) return void K("没有可发送的字幕内容");
+        const transcriptText = parts.join("\n\n");
+        const a = await chrome.runtime.sendMessage({
+          action: "sendSubtitlesToSmartDraw",
+          transcriptText: transcriptText,
+          sourceTitle: `批量字幕（${withSubs.length} 个视频）`,
+          sourceUrl: "",
+        });
+        a && a.success
+          ? Q(`已发送 ${withSubs.length} 个视频的字幕到 SmartDraw`)
+          : K(a && a.message ? a.message : "发送失败");
+      } catch (e) {
+        (console.error("批量发送字幕失败:", e),
+          K("发送失败: " + (e.message || "未知错误")));
+      }
+    }));
   const zt = document.getElementById("settingsBtn"),
     _t = document.getElementById("settingsModal"),
     Nt = document.getElementById("settingsModalCloseBtn");
@@ -2888,21 +2886,21 @@ document.addEventListener("DOMContentLoaded", function () {
       );
       e &&
         ((Vt.textContent = Jt(e)),
-        qt.forEach((e) => e.classList.remove("selected")),
-        e.classList.add("selected"));
+          qt.forEach((e) => e.classList.remove("selected")),
+          e.classList.add("selected"));
     }
   }),
     Rt &&
-      jt &&
-      (Rt.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const t = Rt.classList.contains("active");
-        (en(),
-          t ||
-            (Ht?.classList.add("dropdown-open"),
-            Rt.classList.add("active"),
-            jt.classList.add("active")));
-      }),
+    jt &&
+    (Rt.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = Rt.classList.contains("active");
+      (en(),
+        t ||
+        (Ht?.classList.add("dropdown-open"),
+          Rt.classList.add("active"),
+          jt.classList.add("active")));
+    }),
       qt.forEach((e) => {
         e.addEventListener("click", (t) => {
           t.stopPropagation();
@@ -2927,16 +2925,16 @@ document.addEventListener("DOMContentLoaded", function () {
       t && t !== n && chrome.storage.local.set({ defaultExportFormat: n });
     }),
     Ot &&
-      Zt &&
-      (Ot.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const t = Ot.classList.contains("active");
-        (en(),
-          t ||
-            (Gt?.classList.add("dropdown-open"),
-            Ot.classList.add("active"),
-            Zt.classList.add("active")));
-      }),
+    Zt &&
+    (Ot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = Ot.classList.contains("active");
+      (en(),
+        t ||
+        (Gt?.classList.add("dropdown-open"),
+          Ot.classList.add("active"),
+          Zt.classList.add("active")));
+    }),
       Yt.forEach((e) => {
         e.addEventListener("click", (t) => {
           (t.stopPropagation(),
@@ -2968,76 +2966,76 @@ document.addEventListener("DOMContentLoaded", function () {
         );
         e &&
           ((un.textContent = Jt(e)),
-          cn.forEach((e) => e.classList.remove("selected")),
-          e.classList.add("selected"));
+            cn.forEach((e) => e.classList.remove("selected")),
+            e.classList.add("selected"));
       }
     }),
-    an &&
+      an &&
       ln &&
       (an.addEventListener("click", (e) => {
         e.stopPropagation();
         const t = an.classList.contains("active");
         (en(),
           t ||
-            (rn?.classList.add("dropdown-open"),
+          (rn?.classList.add("dropdown-open"),
             an.classList.add("active"),
             ln.classList.add("active")));
       }),
-      cn.forEach((e) => {
-        e.addEventListener("click", (t) => {
-          t.stopPropagation();
-          const n = e.getAttribute("data-value");
-          ((sn = n),
-            (un.textContent = Jt(e)),
-            cn.forEach((e) => e.classList.remove("selected")),
-            e.classList.add("selected"),
-            an.classList.remove("active"),
-            ln.classList.remove("active"),
-            chrome.storage.local.set({ defaultFileNameFormat: sn }));
-        });
+        cn.forEach((e) => {
+          e.addEventListener("click", (t) => {
+            t.stopPropagation();
+            const n = e.getAttribute("data-value");
+            ((sn = n),
+              (un.textContent = Jt(e)),
+              cn.forEach((e) => e.classList.remove("selected")),
+              e.classList.add("selected"),
+              an.classList.remove("active"),
+              ln.classList.remove("active"),
+              chrome.storage.local.set({ defaultFileNameFormat: sn }));
+          });
+        }),
+        document.addEventListener("click", (e) => {
+          e.target.closest("#fileNameSelectContainer") ||
+            (an.classList.remove("active"), ln.classList.remove("active"));
+        })),
+      chrome.storage.local.get(["prependVideoInfoFields", "prependVideoInfo"], (e) => {
+        ((Dt = Array.isArray(e.prependVideoInfoFields)
+          ? nt(e.prependVideoInfoFields)
+          : e.prependVideoInfo
+            ? ["title", "link"]
+            : []),
+          tn());
       }),
-      document.addEventListener("click", (e) => {
-        e.target.closest("#fileNameSelectContainer") ||
-          (an.classList.remove("active"), ln.classList.remove("active"));
-      })),
-    chrome.storage.local.get(["prependVideoInfoFields", "prependVideoInfo"], (e) => {
-      ((Dt = Array.isArray(e.prependVideoInfoFields)
-        ? nt(e.prependVideoInfoFields)
-        : e.prependVideoInfo
-          ? ["title", "link"]
-          : []),
-        tn());
-    }),
-    gn &&
+      gn &&
       mn &&
       (gn.addEventListener("click", (e) => {
         e.stopPropagation();
         const t = gn.classList.contains("active");
         (en(),
           t ||
-            (dn?.classList.add("dropdown-open"),
+          (dn?.classList.add("dropdown-open"),
             gn.classList.add("active"),
             mn.classList.add("active")));
       }),
-      hn.forEach((e) => {
-        const t = e.querySelector('input[type="checkbox"]');
-        (t &&
-          t.addEventListener("click", (t) => {
-            (t.preventDefault(), t.stopPropagation(), on(e.getAttribute("data-value")));
-          }),
-          e.addEventListener("click", (t) => {
-            (t.stopPropagation(), t.preventDefault(), on(e.getAttribute("data-value")));
-          }));
-      }),
-      document.addEventListener("click", (e) => {
-        e.target.closest("#txtVideoInfoSelectContainer") ||
-          (gn.classList.remove("active"), mn.classList.remove("active"));
-      })),
-    zt && _t)
+        hn.forEach((e) => {
+          const t = e.querySelector('input[type="checkbox"]');
+          (t &&
+            t.addEventListener("click", (t) => {
+              (t.preventDefault(), t.stopPropagation(), on(e.getAttribute("data-value")));
+            }),
+            e.addEventListener("click", (t) => {
+              (t.stopPropagation(), t.preventDefault(), on(e.getAttribute("data-value")));
+            }));
+        }),
+        document.addEventListener("click", (e) => {
+          e.target.closest("#txtVideoInfoSelectContainer") ||
+            (gn.classList.remove("active"), mn.classList.remove("active"));
+        })),
+      zt && _t)
   ) {
     const e = () => {
-        ((_t.style.display = "flex"), document.body.classList.add("modal-open"));
-      },
+      ((_t.style.display = "flex"), document.body.classList.add("modal-open"));
+    },
       t = () => {
         (en(), (_t.style.display = "none"), document.body.classList.remove("modal-open"));
       };
@@ -3048,9 +3046,9 @@ document.addEventListener("DOMContentLoaded", function () {
         e.target === _t && t();
       }),
       Nt &&
-        Nt.addEventListener("click", () => {
-          t();
-        }),
+      Nt.addEventListener("click", () => {
+        t();
+      }),
       document.addEventListener("keydown", (e) => {
         "Escape" === e.key && "flex" === _t.style.display && t();
       }));
@@ -3194,16 +3192,16 @@ function detectWhisperLanguageFromDecodedText(e) {
 function formatNonChineseChunksForTxt(e, t = null) {
   return Array.isArray(e) && 0 !== e.length
     ? e
-        .map((e) => cleanTranscriptionText(e?.text || "", { language: t }))
-        .filter(Boolean)
-        .join("\n")
+      .map((e) => cleanTranscriptionText(e?.text || "", { language: t }))
+      .filter(Boolean)
+      .join("\n")
     : "";
 }
 function buildTranscriptionResultFromChunks(e, t, n) {
   const o = resolveTranscriptionLanguage(
-      n,
-      Array.isArray(e) && e.length > 0 ? e.map((e) => e?.text || "").join("\n") : t
-    ),
+    n,
+    Array.isArray(e) && e.length > 0 ? e.map((e) => e?.text || "").join("\n") : t
+  ),
     s = getTranscriptionLanguageName(o);
   if (Array.isArray(e) && e.length > 0) {
     if (isChineseTranscriptionLanguage(o)) {
@@ -3309,10 +3307,10 @@ async function initFrontendWhisper(e) {
     try {
       frontendTransformersModule ||
         (console.log("加载 Transformers.js (ES module)..."),
-        (frontendTransformersModule = await import(
-          chrome.runtime.getURL("libs/transformers.min.js")
-        )),
-        console.log("Transformers.js 加载完成"));
+          (frontendTransformersModule = await import(
+            chrome.runtime.getURL("libs/transformers.min.js")
+          )),
+          console.log("Transformers.js 加载完成"));
       const {
         AutoModelForSpeechSeq2Seq: t,
         AutoProcessor: n,
@@ -3372,7 +3370,7 @@ async function initFrontendWhisper(e) {
       }
       if (
         ((frontendWhisperModel.generation_config.return_timestamps = !0),
-        "function" == typeof frontendWhisperModel._retrieve_init_tokens &&
+          "function" == typeof frontendWhisperModel._retrieve_init_tokens &&
           !frontendWhisperModel.__SmartExtractLanguagePatch)
       ) {
         const e = frontendWhisperModel._retrieve_init_tokens;
@@ -3450,9 +3448,9 @@ async function transcribeAudioInFrontend(e, t) {
           ("unknown" === g &&
             "unknown" !== s &&
             ((g = s), console.log("Whisper 自动识别语言:", g, getTranscriptionLanguageName(g))),
-          console.time(`[块${e + 1}] 后处理`),
-          o.chunks.length > 0 && u.push(...o.chunks),
-          o.text)
+            console.time(`[块${e + 1}] 后处理`),
+            o.chunks.length > 0 && u.push(...o.chunks),
+            o.text)
         ) {
           const e = "unknown" !== g ? g : s,
             t = cleanTranscriptionText(o.text, { language: e }),
@@ -3492,7 +3490,7 @@ async function transcribeSingleChunk(e, t, n, o, s = {}) {
   const l = o ? `[块${o}]` : "[单块]";
   ("unknown" === a &&
     ((a = await detectWhisperLanguageFromInputFeatures(e, l)),
-    "unknown" === a && ((a = "zh"), console.warn(`${l} Whisper 未识别出语言，兜底使用中文`))),
+      "unknown" === a && ((a = "zh"), console.warn(`${l} Whisper 未识别出语言，兜底使用中文`))),
     setFrontendWhisperActiveLanguage(a),
     console.time(`${l} generate`));
   const c = await frontendWhisperModel.generate(
@@ -3587,7 +3585,7 @@ function normalizeWhisperTimestampChunks(e, t = null) {
       Number.isNaN(r) ||
       (("number" != typeof a || Number.isNaN(a) || a <= r) &&
         (a = "number" == typeof l && l > r ? l : r + Math.min(4, Math.max(0.6, 0.18 * i.length))),
-      n.push({ text: i, timestamp: [r, a] }));
+        n.push({ text: i, timestamp: [r, a] }));
   }
   return n;
 }
@@ -3600,10 +3598,10 @@ async function decodeWhisperAsrResult(e) {
   if (n && "function" == typeof n._decode_asr)
     try {
       const [, e] = n._decode_asr([{ tokens: t }], {
-          time_precision: o,
-          return_timestamps: !0,
-          force_full_sequences: !1,
-        }),
+        time_precision: o,
+        return_timestamps: !0,
+        force_full_sequences: !1,
+      }),
         i = detectWhisperLanguageFromMetadata(e);
       "unknown" !== i && (s = i);
       const r = normalizeWhisperTimestampChunks(e?.chunks || [], s);
@@ -3612,10 +3610,10 @@ async function decodeWhisperAsrResult(e) {
       console.warn("Whisper 官方时间戳解码失败，回退到字符串解析:", e.message);
     }
   const i = n.batch_decode([t], {
-      skip_special_tokens: !1,
-      decode_with_timestamps: !0,
-      time_precision: o,
-    }),
+    skip_special_tokens: !1,
+    decode_with_timestamps: !0,
+    time_precision: o,
+  }),
     r = detectWhisperLanguageFromDecodedText(i[0] || "");
   return (
     "unknown" !== r && (s = r),
@@ -3636,19 +3634,19 @@ function buildReadableChunksFromTimestamps(e) {
     .sort((e, t) => e.timestamp[0] - t.timestamp[0]);
   if (0 === t.length) return [];
   const n = [
-      "但是",
-      "不过",
-      "所以",
-      "因此",
-      "另外",
-      "后来",
-      "最后",
-      "与此同时",
-      "总之",
-      "接下来",
-      "然后",
-      "那",
-    ],
+    "但是",
+    "不过",
+    "所以",
+    "因此",
+    "另外",
+    "后来",
+    "最后",
+    "与此同时",
+    "总之",
+    "接下来",
+    "然后",
+    "那",
+  ],
     o = [];
   let s = null;
   for (const e of t) {
@@ -3663,11 +3661,11 @@ function buildReadableChunksFromTimestamps(e) {
       l = Math.max(0, s.timestamp[1] - s.timestamp[0]),
       c = s.text;
     /[。！？!?；;]$/.test(c) ||
-    a >= 0.78 ||
-    c.length >= 22 ||
-    l >= 5.2 ||
-    (a >= 0.36 && c.length >= 18) ||
-    (a >= 0.22 && c.length >= 16 && n.some((e) => t.startsWith(e)))
+      a >= 0.78 ||
+      c.length >= 22 ||
+      l >= 5.2 ||
+      (a >= 0.36 && c.length >= 18) ||
+      (a >= 0.22 && c.length >= 16 && n.some((e) => t.startsWith(e)))
       ? (o.push(s), (s = { text: t, timestamp: [i, r] }))
       : ((s.text = joinReadableChunkText(s.text, t)),
         (s.timestamp[1] = Math.max(s.timestamp[1], r)));
@@ -3706,9 +3704,9 @@ function polishReadableChunks(e) {
         (s.timestamp[1] = Math.max(s.timestamp[1], o.timestamp[1])))
       : i && shouldMergeReadableChunkForward(o, i, s)
         ? (t.push({
-            text: joinReadableChunkText(o.text, i.text),
-            timestamp: [o.timestamp[0], i.timestamp[1]],
-          }),
+          text: joinReadableChunkText(o.text, i.text),
+          timestamp: [o.timestamp[0], i.timestamp[1]],
+        }),
           n++)
         : t.push(o);
   }

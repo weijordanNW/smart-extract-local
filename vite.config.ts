@@ -8,6 +8,13 @@ const buildMode = process.env.BUILD_MODE === "store" ? "store" : "local";
 const isStore = buildMode === "store";
 const outDir = isStore ? "dist-store" : "dist-local";
 
+// 注意: 不要在此处使用 transformIndexHtml 钩子替换 sidepanel 的 <title>。
+// @crxjs/vite-plugin 的 transformIndexHtml 钩子会检测 HTML 是否被其他插件修改,
+// 一旦检测到改动,会判定为 dev server 模式并注入 loading-page.js,导致打包产物里
+// sidepanel/index.html 被替换成 "CRXJS DEV MODE" 错误页面,扩展加载后 sidepanel 空白。
+// 改为在 src/sidepanel/index.ts 运行时通过 document.title 设置(仅 sidepanel 加载,SW 不会执行)。
+// 不能放在 src/vendor/extension-config.js 中,因为该文件被 SW 共享,SW 无 document 会导致崩溃。
+
 export default defineConfig({
   plugins: [crx({ manifest, browser: "chrome" })],
   // 编译时常量,供 extension-config.js 等按模式分支。

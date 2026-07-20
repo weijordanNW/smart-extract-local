@@ -1245,61 +1245,60 @@
       font-weight: 700;
     }
 
-    /* ===== 排序表头 ===== */
+    /* ===== 可排序表头 (发布日期排序) ===== */
     .th-sortable {
       cursor: pointer;
       user-select: none;
-      transition: color var(--dur-2) var(--ease);
-      /* fixed 布局下默认 overflow:hidden 会截断排序图标，这里覆盖 */
-      overflow: visible;
-      text-overflow: clip;
+      transition: color var(--dur-1) var(--ease);
     }
 
     .th-sortable:hover {
       color: var(--accent);
     }
 
-    .sort-indicator {
+    .th-sortable:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .th-sortable .sort-indicator {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       margin-left: 4px;
       vertical-align: middle;
-      transition: color var(--dur-2) var(--ease);
+      opacity: 0.3;
+      transition: opacity var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
     }
 
-    .sort-indicator svg {
-      width: 14px;
-      height: 14px;
+    .th-sortable:hover .sort-indicator {
+      opacity: 0.6;
     }
 
-    .sort-indicator .sort-arrow-up,
-    .sort-indicator .sort-arrow-down {
-      fill: var(--soft);
+    .th-sortable.sort-asc .sort-indicator,
+    .th-sortable.sort-desc .sort-indicator {
       opacity: 1;
-      transition: fill var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease);
+      color: var(--accent);
     }
 
-    /* 升序：上箭头高亮，下箭头淡 */
-    .th-sortable.sort-asc .sort-arrow-up {
-      fill: var(--accent);
-      opacity: 1;
+    .th-sortable .sort-indicator svg {
+      display: none;
     }
 
-    .th-sortable.sort-asc .sort-arrow-down {
-      fill: var(--soft);
-      opacity: 0.35;
+    .th-sortable .sort-icon-default {
+      display: inline-block;
     }
 
-    /* 降序：下箭头高亮，上箭头淡 */
-    .th-sortable.sort-desc .sort-arrow-down {
-      fill: var(--accent);
-      opacity: 1;
+    .th-sortable.sort-asc .sort-icon-default,
+    .th-sortable.sort-desc .sort-icon-default {
+      display: none;
     }
 
-    .th-sortable.sort-desc .sort-arrow-up {
-      fill: var(--soft);
-      opacity: 0.35;
+    .th-sortable.sort-asc .sort-icon-asc {
+      display: inline-block;
+    }
+
+    .th-sortable.sort-desc .sort-icon-desc {
+      display: inline-block;
     }
 
     tbody tr {
@@ -2300,19 +2299,22 @@
                   ">
                 作者
               </th>
-              <th style="
+              <th class="th-sortable" id="dateSortHeader" tabindex="0" role="button" aria-sort="none"
+                aria-label="按发布日期排序" title="点击按发布日期排序" style="
                     background-color: var(--surface-muted);
                     border-bottom: 1px solid var(--border-strong);
                     padding: 12px;
                     text-align: center;
-                  " class="th-sortable" id="publishDateTh" title="点击切换排序（升序 / 降序 / 无）">
-                发布日期
-                <span class="sort-indicator" aria-hidden="true">
-                  <svg viewBox="0 0 24 24">
-                    <path class="sort-arrow-up" d="M7 14l5-5 5 5z"></path>
-                    <path class="sort-arrow-down" d="M7 10l5 5 5-5z"></path>
-                  </svg>
-                </span>
+                  ">
+                发布日期<span class="sort-indicator" aria-hidden="true"><svg class="sort-icon-default" width="12"
+                    height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 3L4 7h8L8 3z"></path>
+                    <path d="M8 13L4 9h8l-4 4z"></path>
+                  </svg><svg class="sort-icon-asc" width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 3L4 7h8L8 3z"></path>
+                  </svg><svg class="sort-icon-desc" width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 13L4 9h8l-4 4z"></path>
+                  </svg></span>
               </th>
               <th style="
                     background-color: var(--surface-muted);

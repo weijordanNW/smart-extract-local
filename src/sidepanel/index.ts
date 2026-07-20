@@ -32,13 +32,10 @@ document.title = __LOCAL_MODE__
     active: false, // 是否已应用筛选（点击"查询"后置为 true）
   };
 
-  // 排序状态：null = 无排序（恢复原始 q 顺序），"asc" = 升序，"desc" = 降序
+  // 排序状态：'none' = 原序, 'asc' = 升序(旧→新), 'desc' = 降序(新→旧)
   const sortState = {
-    direction: null as null | "asc" | "desc",
+    direction: "none" as "none" | "asc" | "desc",
   };
-
-  // DOM 重排标志：我们自己改变 tbody 子节点时为 true，避免 MutationObserver 递归
-  let isMutatingDom = false;
 
   function $(id: string): HTMLElement | null {
     return document.getElementById(id);
@@ -108,88 +105,20 @@ document.title = __LOCAL_MODE__
     return "";
   }
 
-  // ============================================================================
-  // 排序：按"发布日期"列排序表格行。
-  //
-  // 兼容性：
-  //   - 与筛选兼容：筛选仅修改 row 的 class/display，不改变 DOM 顺序。
-  //     排序改变 DOM 顺序后，applyFilter 仍能正确显示/隐藏行。
-  //   - 与旧逻辑重渲染兼容：通过 MutationObserver 监听 childList 变化。
-  //     检测到 legacy 重新渲染时，先分配 data-original-index 记录 q 顺序，
-  //     再重新应用排序，保持 sortState 跨重渲染持续生效。
-  //   - 避免递归：DOM 重排时设置 isMutatingDom 标志跳过 observer 回调。
-  // ============================================================================
-
-  // 给当前 tbody 中的所有行按当前 DOM 顺序分配 data-original-index，
-  // 用于"无排序"状态下恢复 legacy 渲染时的原始顺序（q 数组顺序）。
-  // 应在 legacy 重新渲染后立即调用。
-  function assignOriginalIndices() {
-    const tbody = $("videoTableBody");
-    if (!tbody) return;
-    const rows = tbody.querySelectorAll<HTMLTableRowElement>("tr");
-    rows.forEach((row, i) => {
-      row.dataset.originalIndex = String(i);
-    });
-  }
-
-  // 根据 sortState.direction 排序 tbody 中的行；同时更新表头视觉状态。
-  // - direction === null：按 data-originalIndex 升序恢复 q 顺序
-  // - direction === "asc"：按发布日期升序（无效日期排到末尾）
-  // - direction === "desc"：按发布日期降序（无效日期排到末尾）
-  function applySort() {
-    // 更新表头视觉状态
-    const th = $("publishDateTh");
-    if (th) {
-      th.classList.remove("sort-asc", "sort-desc");
-      if (sortState.direction === "asc") th.classList.add("sort-asc");
-      else if (sortState.direction === "desc") th.classList.add("sort-desc");
+  // 排序异常提示（节流：5 秒内仅提示一次，避免刷屏）
+  // 复用页面已有的 errorToast 组件做轻量提示
+  let lastSortWarningTime = 0;
+  function notifySortWarning(count: number) {
+    const now = Date.now();
+    if (now - lastSortWarningTime < 5000) return;
+    lastSortWarningTime = now;
+    const toast = $("errorToast");
+    const msg = toast?.querySelector<HTMLElement>(".error-toast-message");
+    if (msg && toast) {
+      msg.textContent = `检测到 ${count} 条视频发布日期格式异常，已将其置于排序末尾`;
+      toast.classList.add("show");
+      window.setTimeout(() => toast.classList.remove("show"), 3000);
     }
-
-    const tbody = $("videoTableBody");
-    if (!tbody) return;
-
-    const allRows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>("tr"));
-    if (allRows.length === 0) return;
-
-    // 占位行（如"暂无视频"）始终排到末尾，不参与排序
-    const dataRows = allRows.filter((r) => r.cells && r.cells.length >= 7);
-    const placeholderRows = allRows.filter((r) => !r.cells || r.cells.length < 7);
-
-    if (sortState.direction === "asc" || sortState.direction === "desc") {
-      const dir = sortState.direction;
-      dataRows.sort((a, b) => {
-        const aDate = parseCellDate(a.cells[3]?.textContent || "");
-        const bDate = parseCellDate(b.cells[3]?.textContent || "");
-        // 无效日期一律排到最后（与方向无关，保持稳定）
-        if (!aDate && !bDate) return 0;
-        if (!aDate) return 1;
-        if (!bDate) return -1;
-        const cmp = aDate.localeCompare(bDate);
-        return dir === "asc" ? cmp : -cmp;
-      });
-    } else {
-      // 无排序：按原始 q 顺序恢复
-      dataRows.sort((a, b) => {
-        const ai = parseInt(a.dataset.originalIndex || "0", 10);
-        const bi = parseInt(b.dataset.originalIndex || "0", 10);
-        return ai - bi;
-      });
-    }
-
-    // 重新插入：数据行在前，占位行在后
-    isMutatingDom = true;
-    dataRows.forEach((r) => tbody.appendChild(r));
-    placeholderRows.forEach((r) => tbody.appendChild(r));
-    isMutatingDom = false;
-  }
-
-  // 排序按钮点击：循环切换 无 -> 升序 -> 降序 -> 无
-  function onSortClick() {
-    if (sortState.direction === null) sortState.direction = "asc";
-    else if (sortState.direction === "asc") sortState.direction = "desc";
-    else sortState.direction = null;
-    applySort();
-    requestAnimationFrame(updateOverflowTitles);
   }
 
   // 单行是否匹配当前筛选条件
@@ -273,6 +202,100 @@ document.title = __LOCAL_MODE__
         info.innerHTML = "";
       }
     }
+  }
+
+  // ============================================================================
+  // 发布日期排序
+  // - 与筛选协同：排序负责行顺序，筛选负责行可见性，两者互不干扰
+  // - 通过 MutationObserver 在表格重渲染后自动重新应用
+  // - "已排序检测"避免无谓 DOM 操作，防止观察者自身触发无限循环
+  // - 无效日期统一置于末尾并提示
+  // ============================================================================
+  function applySort() {
+    if (sortState.direction === "none") return;
+    const tbody = $("videoTableBody") as HTMLTableSectionElement | null;
+    if (!tbody) return;
+
+    const allRows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>("tr"));
+    if (allRows.length === 0) return;
+
+    // 分离数据行（>=7 个单元格）与占位行；占位行不参与排序
+    const dataRows = allRows.filter((r) => r.cells && r.cells.length >= 7);
+    if (dataRows.length < 2) return;
+
+    // 解析日期（复用 parseCellDate，返回 YYYY-MM-DD 可直接做字符串比较）
+    let invalidCount = 0;
+    const keyed = dataRows.map((row) => {
+      const dateStr = parseCellDate(row.cells[3]?.textContent || "");
+      if (!dateStr) invalidCount++;
+      return { row, dateStr };
+    });
+
+    // 异常日期提示
+    if (invalidCount > 0) {
+      notifySortWarning(invalidCount);
+    }
+
+    const dir = sortState.direction === "asc" ? 1 : -1;
+    // 稳定排序（ES2019+ 保证）：同值/无效项保持原相对顺序
+    keyed.sort((a, b) => {
+      if (!a.dateStr && !b.dateStr) return 0;
+      if (!a.dateStr) return 1; // 无效日期置后（无论升降序）
+      if (!b.dateStr) return -1;
+      if (a.dateStr === b.dateStr) return 0;
+      return (a.dateStr < b.dateStr ? -1 : 1) * dir;
+    });
+
+    // 已排序检测：若顺序未变则跳过 DOM 操作，避免 MutationObserver 循环
+    let changed = false;
+    for (let i = 0; i < keyed.length; i++) {
+      if (keyed[i].row !== dataRows[i]) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) return;
+
+    // 重建：占位行（若有）保持在前 + 排序后数据行
+    // 使用 DocumentFragment 批量插入，减少重排
+    const nonDataRows = allRows.filter((r) => !(r.cells && r.cells.length >= 7));
+    const fragment = document.createDocumentFragment();
+    nonDataRows.forEach((r) => fragment.appendChild(r));
+    keyed.forEach((item) => fragment.appendChild(item.row));
+    tbody.appendChild(fragment);
+  }
+
+  // 更新表头排序指示器 UI（class + aria-sort）
+  function updateSortHeaderUI() {
+    const th = $("dateSortHeader");
+    if (!th) return;
+    th.classList.remove("sort-asc", "sort-desc");
+    if (sortState.direction === "asc") th.classList.add("sort-asc");
+    else if (sortState.direction === "desc") th.classList.add("sort-desc");
+    th.setAttribute(
+      "aria-sort",
+      sortState.direction === "asc"
+        ? "ascending"
+        : sortState.direction === "desc"
+          ? "descending"
+          : "none"
+    );
+  }
+
+  // 切换排序方向：none → asc → desc → none（三态循环）
+  function toggleSort() {
+    if (sortState.direction === "none") {
+      sortState.direction = "asc";
+    } else if (sortState.direction === "asc") {
+      sortState.direction = "desc";
+    } else {
+      sortState.direction = "none";
+    }
+    updateSortHeaderUI();
+    applySort();
+    // 排序后重新应用筛选，确保可见性正确
+    applyFilter();
+    requestAnimationFrame(updateOverflowTitles);
   }
 
   // 读取表单值到 filterState
@@ -378,27 +401,29 @@ document.title = __LOCAL_MODE__
     ds?.addEventListener("keydown", onKeydown);
     de?.addEventListener("keydown", onKeydown);
 
-    // 监听旧逻辑重渲染表格：childList 变化时重新应用筛选 + 排序
+    // 发布日期表头排序：点击切换方向，Enter/Space 键盘可达
+    const dateHeader = $("dateSortHeader");
+    dateHeader?.addEventListener("click", toggleSort);
+    dateHeader?.addEventListener("keydown", (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleSort();
+      }
+    });
+
+    // 监听旧逻辑重渲染表格：childList 变化时重新应用排序与筛选
+    // applySort 内部有"已排序检测"，自身 DOM 操作不会触发无限循环
     const observer = new MutationObserver(() => {
-      // 我们自己重排 DOM 时不处理，避免递归
-      if (isMutatingDom) return;
-      // legacy 重新渲染后，DOM 顺序即为 q 顺序，记录原始索引
-      // 以便用户切换到"无排序"时能恢复
-      assignOriginalIndices();
-      applyFilter();
       applySort();
+      applyFilter();
       // 表格行重渲染后，给溢出的 td 补 title，使鼠标悬浮可看完整内容
       requestAnimationFrame(updateOverflowTitles);
     });
     observer.observe(tbody, { childList: true });
 
-    // 排序表头点击：循环切换 升序 -> 降序 -> 无
-    $("publishDateTh")?.addEventListener("click", onSortClick);
-
     // 首次应用一次（初始化状态）
-    assignOriginalIndices();
-    applyFilter();
     applySort();
+    applyFilter();
     requestAnimationFrame(updateOverflowTitles);
   }
 

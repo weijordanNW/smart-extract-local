@@ -13,3 +13,8 @@ globalThis.SmartExtractExtensionConfig = {
   edition: __LOCAL_MODE__ ? "local" : "store",
   enableAudioTranscription: __LOCAL_MODE__,
 };
+
+// 注意: 此文件同时被 SW (src/background/index.ts) 和 sidepanel (index.html) 静态 import。
+// 不要在此处访问 document 等 DOM API —— SW 环境无 document,会导致 SW 崩溃 (No SW),
+// 也会触发 "cross-world extension resource mismatch" 警告。
+// sidepanel 的 <title> 设置放在 src/sidepanel/index.ts 中,仅由 sidepanel 加载。

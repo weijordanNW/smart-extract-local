@@ -11,6 +11,11 @@ const description = isStore
   ? "一键批量下载B站(Bilibili)视频字幕，支持导出SRT/TXT/MD/DOC格式。支持批量处理个人主页、收藏夹、合集、视频选集、单个视频的字幕，安全高效。"
   : "一键批量下载B站(Bilibili)视频字幕，支持导出SRT/TXT/MD/DOC格式。支持批量处理个人主页、收藏夹、合集、视频选集、单个视频的字幕，本地处理，安全高效。";
 
+// 扩展名称按构建模式区分: 本地版 / 商店版
+const name = isStore
+  ? "SmartExtract - B站字幕批量处理工具-商店版"
+  : "SmartExtract - B站字幕批量处理工具-本地版";
+
 // 商店版不需要 offscreen 权限(offscreen document 仅用于本地 whisper 转写)。
 // 详见 src/offscreen/index.html。
 const permissions = [
@@ -49,7 +54,7 @@ const contentSecurityPolicy = {
 
 export const manifest = defineManifest({
   manifest_version: 3,
-  name: "SmartExtract - B站字幕批量下载工具",
+  name,
   version: pkg.version,
   description,
   icons: {

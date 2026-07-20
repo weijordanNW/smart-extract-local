@@ -133,12 +133,12 @@ function md5(e) {
     w = (function (e) {
       for (
         var o,
-          i = e.length,
-          t = i + 8,
-          s = 16 * ((t - (t % 64)) / 64 + 1),
-          a = Array(s - 1),
-          r = 0,
-          n = 0;
+        i = e.length,
+        t = i + 8,
+        s = 16 * ((t - (t % 64)) / 64 + 1),
+        a = Array(s - 1),
+        r = 0,
+        n = 0;
         r < i;
       )
         ((n = (r % 4) * 8), (a[(o = (r - (r % 4)) / 4)] = a[o] | (e.charCodeAt(r) << n)), r++);
@@ -223,7 +223,8 @@ function md5(e) {
   return (n(b) + n(m) + n(h) + n(f)).toLowerCase();
 }
 chrome.storage.local.get(["bilibiliCookie", "bilibiliCookieSavedAt"], function (e) {
-  if (e.bilibiliCookie) {
+  // 防御性处理：某些 Chrome 版本/启动时序下回调参数可能为 undefined
+  if (e && e.bilibiliCookie) {
     bilibiliCookie = e.bilibiliCookie;
     const savedAt = e.bilibiliCookieSavedAt || 0;
     const ageHours = savedAt ? (Date.now() - savedAt) / 36e5 : 0;
@@ -269,12 +270,12 @@ async function getWbiKeys() {
   const e = Date.now();
   if (cachedWbiKeys && e - cachedWbiKeysAt < 6e5) return cachedWbiKeys;
   const o = await fetch("https://api.bilibili.com/x/web-interface/nav", {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-        Referer: "https://www.bilibili.com/",
-      },
-    }),
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      Referer: "https://www.bilibili.com/",
+    },
+  }),
     i = await o.json(),
     t = i?.data?.wbi_img?.img_url,
     s = i?.data?.wbi_img?.sub_url;
@@ -306,11 +307,11 @@ function logCookieStatus() {
         i = bilibiliCookie.includes("DedeUserID=");
       console.log(
         "Cookie包含关键部分检查: SESSDATA=" +
-          (e ? "✓" : "✗") +
-          ", bili_jct=" +
-          (o ? "✓" : "✗") +
-          ", DedeUserID=" +
-          (i ? "✓" : "✗")
+        (e ? "✓" : "✗") +
+        ", bili_jct=" +
+        (o ? "✓" : "✗") +
+        ", DedeUserID=" +
+        (i ? "✓" : "✗")
       );
     } else console.log("当前Cookie状态: 未设置或为空");
   } catch (e) {
@@ -338,7 +339,7 @@ function diagnoseCookie() {
     const t = bilibiliCookie.split(";");
     (console.log(`Cookie项数量: ${t.length}`),
       (bilibiliCookie.includes("\n") || bilibiliCookie.includes("\r")) &&
-        console.log("警告：Cookie包含换行符，可能影响请求"));
+      console.log("警告：Cookie包含换行符，可能影响请求"));
     const s = e && i;
     return (
       console.log("Cookie整体评估: " + (s ? "基本有效 ✓" : "可能无效 ✗")),
@@ -354,7 +355,7 @@ async function fetchWithHeaders(e) {
     (console.log("发起API请求:", e),
       logCookieStatus(),
       e.includes("api.bilibili.com") &&
-        (console.log("检测到B站API请求，执行Cookie诊断"), diagnoseCookie()));
+      (console.log("检测到B站API请求，执行Cookie诊断"), diagnoseCookie()));
     const o = e.includes("/x/player/wbi/v2"),
       i = {
         "User-Agent":
@@ -375,14 +376,15 @@ async function fetchWithHeaders(e) {
       console.log("请求未添加Cookie，因为Cookie未设置或为空");
       try {
         const e = await chrome.storage.local.get(["bilibiliCookie"]);
-        e.bilibiliCookie &&
-          "" !== e.bilibiliCookie.trim() &&
-          ((bilibiliCookie = e.bilibiliCookie),
-          (i.Cookie = bilibiliCookie),
+        // 防御性处理：某些 Chrome 版本/启动时序下 e 可能为 undefined
+        if (e && e.bilibiliCookie && "" !== e.bilibiliCookie.trim()) {
+          bilibiliCookie = e.bilibiliCookie;
+          i.Cookie = bilibiliCookie;
           console.log(
             "从storage重新获取Cookie并添加到请求头:",
             getCookieLogSummary(bilibiliCookie)
-          ));
+          );
+        }
       } catch (e) {
         console.error("从storage获取Cookie失败:", e);
       }
@@ -413,24 +415,24 @@ async function fetchWbiRequest(e, o) {
     const t = await i.json();
     if (
       (console.log("===== WBI接口响应数据开始 ====="),
-      console.log("状态码:", t.code),
-      console.log("消息:", t.message),
-      console.log("完整数据:", JSON.stringify(t, null, 2)),
-      console.log("===== WBI接口响应数据结束 ====="),
-      0 === t.code && t.data && t.data.subtitle)
+        console.log("状态码:", t.code),
+        console.log("消息:", t.message),
+        console.log("完整数据:", JSON.stringify(t, null, 2)),
+        console.log("===== WBI接口响应数据结束 ====="),
+        0 === t.code && t.data && t.data.subtitle)
     ) {
       (console.log("===== 字幕数据详情 ====="),
         console.log("字幕列表数量:", (t.data.subtitle.subtitles || []).length));
       const e = t.data.subtitle.subtitles || [];
       (e.length > 0
         ? e.forEach((e, o) => {
-            console.log(`字幕[${o}]:`, {
-              id: e.id,
-              lan: e.lan,
-              lan_doc: e.lan_doc,
-              url: e.subtitle_url,
-            });
-          })
+          console.log(`字幕[${o}]:`, {
+            id: e.id,
+            lan: e.lan,
+            lan_doc: e.lan_doc,
+            url: e.subtitle_url,
+          });
+        })
         : console.log("没有找到字幕数据"),
         console.log("===== 字幕数据详情结束 ====="));
     }
@@ -595,13 +597,13 @@ async function getBilibiliSubtitle(e, o, i = 2) {
           const s = await fetchWithHeaders(i);
           if (
             (console.log("===== AI字幕URL响应详情 ====="),
-            console.log("状态码:", s.code),
-            console.log("消息:", s.message),
-            console.log("完整响应:", JSON.stringify(s, null, 2)),
-            0 === s.code && s.data && console.log("AI字幕URL:", s.data.subtitle_url || "未找到"),
-            console.log("===== AI字幕URL响应详情结束 ====="),
-            console.log("AI字幕响应:", s),
-            0 !== s.code || !s.data || !s.data.subtitle_url)
+              console.log("状态码:", s.code),
+              console.log("消息:", s.message),
+              console.log("完整响应:", JSON.stringify(s, null, 2)),
+              0 === s.code && s.data && console.log("AI字幕URL:", s.data.subtitle_url || "未找到"),
+              console.log("===== AI字幕URL响应详情结束 ====="),
+              console.log("AI字幕响应:", s),
+              0 !== s.code || !s.data || !s.data.subtitle_url)
           )
             return { success: !1, message: "该视频有自动生成字幕，但无法获取字幕地址" };
           {
@@ -747,12 +749,12 @@ async function getBilibiliSubtitleTracks(e, o, i = 2) {
     return 0 === r.length
       ? { success: !1, message: "该视频没有可用字幕" }
       : {
-          success: !0,
-          aid: t,
-          cid: e,
-          bvid: o,
-          subtitleTracks: r.map((e, o) => normalizeSubtitleTrack(e, o)),
-        };
+        success: !0,
+        aid: t,
+        cid: e,
+        bvid: o,
+        subtitleTracks: r.map((e, o) => normalizeSubtitleTrack(e, o)),
+      };
   } catch (t) {
     return (
       console.error("获取字幕语言列表失败:", t),
@@ -851,11 +853,11 @@ async function fetchSubtitleContentFromUrl({ subtitleUrl: e, track: o, bvid: i, 
     return { success: !1, message: "解析字幕内容失败，可能是不支持的字幕格式" };
   if (0 === c.body.length) return { success: !1, message: "字幕内容为空" };
   const l = {
-      lan: o?.lan || c.lang || "",
-      lan_doc: o?.lan_doc || "字幕",
-      subtitle_url: e,
-      trackId: o?.trackId,
-    },
+    lan: o?.lan || c.lang || "",
+    lan_doc: o?.lan_doc || "字幕",
+    subtitle_url: e,
+    trackId: o?.trackId,
+  },
     u = c.body
       .map((e) => `${formatTime(e.from)} --\x3e ${formatTime(e.to)}\n${e.content}\n`)
       .join("\n");
@@ -961,11 +963,12 @@ async function saveCookieToStorage(e) {
 async function loadCookieFromStorage() {
   try {
     const e = await chrome.storage.local.get(["bilibiliCookie"]);
-    e.bilibiliCookie
-      ? ((bilibiliCookie = e.bilibiliCookie),
-        console.log("成功从storage加载Cookie"),
-        logCookieStatus())
-      : console.log("storage中没有保存的Cookie");
+    // 防御性处理：某些 Chrome 版本/启动时序下 e 可能为 undefined
+    if (e && e.bilibiliCookie) {
+      bilibiliCookie = e.bilibiliCookie;
+      console.log("成功从storage加载Cookie");
+      logCookieStatus();
+    } else console.log("storage中没有保存的Cookie");
   } catch (e) {
     console.error("从storage加载Cookie失败:", e);
   }
@@ -983,17 +986,17 @@ async function fetchSubtitleWithAid(e, o, i = 2) {
     const s = await fetchWithHeaders(t);
     if (
       (console.log("===== 字幕响应详细数据 ====="),
-      console.log("状态码:", s.code),
-      console.log("消息:", s.message),
-      0 === s.code && s.data)
+        console.log("状态码:", s.code),
+        console.log("消息:", s.message),
+        0 === s.code && s.data)
     )
       if (s.data.subtitle) {
         console.log("字幕信息:", JSON.stringify(s.data.subtitle, null, 2));
         const e = s.data.subtitle.subtitles || [];
         e.length > 0
           ? e.forEach((e, o) => {
-              console.log(`字幕[${o}] 详情:`, JSON.stringify(e, null, 2));
-            })
+            console.log(`字幕[${o}] 详情:`, JSON.stringify(e, null, 2));
+          })
           : console.log("字幕列表为空");
       } else console.log("响应中不包含字幕数据");
     else console.log("响应状态码非0，无法获取字幕");
@@ -1004,7 +1007,7 @@ async function fetchSubtitleWithAid(e, o, i = 2) {
       );
     if (
       (console.log("aid方式获取的字幕信息:", JSON.stringify(s.data.subtitle || {})),
-      !s.data.subtitle)
+        !s.data.subtitle)
     )
       return { success: !1, message: "该视频没有字幕或字幕数据为空" };
     const a = s.data.subtitle.subtitles || [];
@@ -1026,13 +1029,13 @@ async function fetchSubtitleWithAid(e, o, i = 2) {
           const t = await fetchWithHeaders(i);
           if (
             (console.log("===== AI字幕URL响应详情 ====="),
-            console.log("状态码:", t.code),
-            console.log("消息:", t.message),
-            console.log("完整响应:", JSON.stringify(t, null, 2)),
-            0 === t.code && t.data && console.log("AI字幕URL:", t.data.subtitle_url || "未找到"),
-            console.log("===== AI字幕URL响应详情结束 ====="),
-            console.log("AI字幕响应:", t),
-            0 !== t.code || !t.data || !t.data.subtitle_url)
+              console.log("状态码:", t.code),
+              console.log("消息:", t.message),
+              console.log("完整响应:", JSON.stringify(t, null, 2)),
+              0 === t.code && t.data && console.log("AI字幕URL:", t.data.subtitle_url || "未找到"),
+              console.log("===== AI字幕URL响应详情结束 ====="),
+              console.log("AI字幕响应:", t),
+              0 !== t.code || !t.data || !t.data.subtitle_url)
           )
             return { success: !1, message: "该视频有自动生成字幕，但无法获取字幕地址" };
           {
@@ -1052,7 +1055,7 @@ async function fetchSubtitleWithAid(e, o, i = 2) {
               bilibiliCookie &&
                 "" !== bilibiliCookie.trim() &&
                 ((i.Cookie = bilibiliCookie),
-                console.log("AI字幕请求添加Cookie:", getCookieLogSummary(bilibiliCookie)));
+                  console.log("AI字幕请求添加Cookie:", getCookieLogSummary(bilibiliCookie)));
               const t = await fetch(o, { headers: i, credentials: "include" });
               if (!t.ok) throw new Error(`获取AI字幕内容失败: HTTP ${t.status}`);
               const s = await t.json();
@@ -1104,7 +1107,7 @@ async function fetchSubtitleWithAid(e, o, i = 2) {
       bilibiliCookie &&
         "" !== bilibiliCookie.trim() &&
         ((o.Cookie = bilibiliCookie),
-        console.log("字幕内容请求添加Cookie:", getCookieLogSummary(bilibiliCookie)));
+          console.log("字幕内容请求添加Cookie:", getCookieLogSummary(bilibiliCookie)));
       const i = await fetch(c, { headers: o, credentials: "include" });
       if (!i.ok) throw new Error(`获取字幕内容失败: HTTP ${i.status}`);
       const t = await i.json();
@@ -1272,8 +1275,8 @@ async function downloadViaContentScript(e, o, i, t) {
       console.log("音频下载 requestId:", r),
       t && t(5, "downloading", "准备下载音频..."));
     const n = setTimeout(() => {
-        (u(), a(new Error("下载音频超时（3分钟）")));
-      }, 18e4),
+      (u(), a(new Error("下载音频超时（3分钟）")));
+    }, 18e4),
       c = [];
     let l = 0;
     function u() {
@@ -1303,28 +1306,28 @@ async function downloadViaContentScript(e, o, i, t) {
           func: () => {
             window.__SmartExtractAudioBridgeInstalled ||
               ((window.__SmartExtractAudioBridgeInstalled = !0),
-              window.addEventListener("message", (e) => {
-                e.source === window &&
-                  e.data &&
-                  !0 === e.data.__SmartExtract &&
-                  ("CHUNK" === e.data.type
-                    ? chrome.runtime.sendMessage({
+                window.addEventListener("message", (e) => {
+                  e.source === window &&
+                    e.data &&
+                    !0 === e.data.__SmartExtract &&
+                    ("CHUNK" === e.data.type
+                      ? chrome.runtime.sendMessage({
                         action: "audioChunk",
                         requestId: e.data.requestId,
                         data: Array.from(e.data.data),
                       })
-                    : "COMPLETE" === e.data.type
-                      ? chrome.runtime.sendMessage({
+                      : "COMPLETE" === e.data.type
+                        ? chrome.runtime.sendMessage({
                           action: "audioDataComplete",
                           requestId: e.data.requestId,
                         })
-                      : "ERROR" === e.data.type &&
+                        : "ERROR" === e.data.type &&
                         chrome.runtime.sendMessage({
                           action: "audioDataError",
                           requestId: e.data.requestId,
                           error: e.data.error,
                         }));
-              }));
+                }));
           },
         })
         .then(() =>
@@ -1345,7 +1348,7 @@ async function downloadViaContentScript(e, o, i, t) {
                       console.log("[SmartExtract] API URL 不可用，从 __playinfo__ 获取音频 URL");
                     }
                   }
-                } catch (e) {}
+                } catch (e) { }
               if (!t)
                 try {
                   if (window.playerMetadata && window.playerMetadata.video) {
@@ -1354,9 +1357,9 @@ async function downloadViaContentScript(e, o, i, t) {
                       e.audio &&
                       e.audio.length > 0 &&
                       ((t = e.audio[0].baseUrl),
-                      console.log("[SmartExtract] 从 playerMetadata 获取音频 URL"));
+                        console.log("[SmartExtract] 从 playerMetadata 获取音频 URL"));
                   }
-                } catch (e) {}
+                } catch (e) { }
               if (!t)
                 return void window.postMessage(
                   {
@@ -1400,15 +1403,15 @@ async function downloadViaContentScript(e, o, i, t) {
                     } catch (o) {
                       (console.warn("[SmartExtract] 第", e + 1, "个 URL 下载失败:", o.message),
                         e === a.length - 1 &&
-                          window.postMessage(
-                            {
-                              __SmartExtract: !0,
-                              requestId: i,
-                              type: "ERROR",
-                              error: "下载失败: " + o.message,
-                            },
-                            "*"
-                          ));
+                        window.postMessage(
+                          {
+                            __SmartExtract: !0,
+                            requestId: i,
+                            type: "ERROR",
+                            error: "下载失败: " + o.message,
+                          },
+                          "*"
+                        ));
                     }
                 })());
             },
@@ -1462,7 +1465,9 @@ async function getAllBilibiliCookies() {
   if (bilibiliCookie && "" !== bilibiliCookie.trim()) i = bilibiliCookie;
   else
     try {
-      i = (await chrome.storage.local.get(["bilibiliCookie"])).bilibiliCookie || "";
+      // 防御性处理：某些 Chrome 版本/启动时序下 get 返回值可能为 undefined
+      const stored = await chrome.storage.local.get(["bilibiliCookie"]);
+      i = (stored && stored.bilibiliCookie) || "";
     } catch (e) {
       console.warn("从 storage 获取 Cookie 失败:", e);
     }
@@ -1500,10 +1505,10 @@ async function fetchAndDecodeAudio(e, o, i, t) {
     let s;
     if (
       (console.log("开始下载音频, URL 长度:", e.length),
-      console.log("音频 URL 前100字符:", e.substring(0, 100)),
-      console.log("B站 tabId:", o),
-      t && t(0, "downloading", "正在下载音频..."),
-      o)
+        console.log("音频 URL 前100字符:", e.substring(0, 100)),
+        console.log("B站 tabId:", o),
+        t && t(0, "downloading", "正在下载音频..."),
+        o)
     )
       try {
         s = await downloadViaContentScript(e, o, i || [], t);
@@ -1535,11 +1540,11 @@ async function fetchAndDecodeAudio(e, o, i, t) {
       t && t(80, "decoding", "音频解码完成"),
       r
         ? {
-            success: !0,
-            audioData: new Uint8Array(s),
-            needsProcessing: !0,
-            message: "音频解码需要在前端进行",
-          }
+          success: !0,
+          audioData: new Uint8Array(s),
+          needsProcessing: !0,
+          message: "音频解码需要在前端进行",
+        }
         : { success: !0, audioBuffer: a, needsProcessing: !1 }
     );
   } catch (e) {
@@ -1619,13 +1624,13 @@ function audioBufferTo16kHzMono(e) {
         console.log("收到获取字幕语言列表请求:", e),
         e.cid && e.bvid
           ? (getBilibiliSubtitleTracks(e.cid, e.bvid)
-              .then((e) => {
-                (console.log("字幕语言列表获取结果:", e), i(e));
-              })
-              .catch((e) => {
-                (console.error("获取字幕语言列表出错:", e),
-                  i({ success: !1, message: e.message || "获取字幕语言列表失败" }));
-              }),
+            .then((e) => {
+              (console.log("字幕语言列表获取结果:", e), i(e));
+            })
+            .catch((e) => {
+              (console.error("获取字幕语言列表出错:", e),
+                i({ success: !1, message: e.message || "获取字幕语言列表失败" }));
+            }),
             !0)
           : (i({ success: !1, message: "缺少必要参数cid或bvid，请确保已获取视频信息" }), !0)
       );
@@ -1634,18 +1639,18 @@ function audioBufferTo16kHzMono(e) {
         console.log("收到按语言获取字幕内容请求:", e),
         e.cid && e.bvid && e.track
           ? (getBilibiliSubtitleContentByTrack({
-              cid: e.cid,
-              bvid: e.bvid,
-              aid: e.aid,
-              track: e.track,
+            cid: e.cid,
+            bvid: e.bvid,
+            aid: e.aid,
+            track: e.track,
+          })
+            .then((e) => {
+              (console.log("按语言获取字幕内容结果:", e), i(e));
             })
-              .then((e) => {
-                (console.log("按语言获取字幕内容结果:", e), i(e));
-              })
-              .catch((e) => {
-                (console.error("按语言获取字幕内容出错:", e),
-                  i({ success: !1, message: e.message || "获取字幕内容失败" }));
-              }),
+            .catch((e) => {
+              (console.error("按语言获取字幕内容出错:", e),
+                i({ success: !1, message: e.message || "获取字幕内容失败" }));
+            }),
             !0)
           : (i({ success: !1, message: "缺少必要参数cid、bvid或字幕语言信息" }), !0)
       );
@@ -1654,21 +1659,21 @@ function audioBufferTo16kHzMono(e) {
         console.log("收到获取字幕请求:", e),
         e.cid
           ? (e.bvid
-              ? (console.log("仅使用bvid方式获取字幕"),
-                getBilibiliSubtitle(e.cid, e.bvid)
-                  .then((e) => {
-                    (console.log("字幕获取结果:", e), i(e));
-                  })
-                  .catch((e) => {
-                    (console.error("获取B站视频字幕出错:", e),
-                      i({
-                        success: !1,
-                        message: e.message || "网络请求错误",
-                        error: "使用bvid获取字幕失败",
-                      }));
-                  }))
-              : (console.error("获取字幕请求缺少必要参数bvid或aid"),
-                i({ success: !1, message: "缺少必要参数bvid或aid，请确保已获取视频信息" })),
+            ? (console.log("仅使用bvid方式获取字幕"),
+              getBilibiliSubtitle(e.cid, e.bvid)
+                .then((e) => {
+                  (console.log("字幕获取结果:", e), i(e));
+                })
+                .catch((e) => {
+                  (console.error("获取B站视频字幕出错:", e),
+                    i({
+                      success: !1,
+                      message: e.message || "网络请求错误",
+                      error: "使用bvid获取字幕失败",
+                    }));
+                }))
+            : (console.error("获取字幕请求缺少必要参数bvid或aid"),
+              i({ success: !1, message: "缺少必要参数bvid或aid，请确保已获取视频信息" })),
             !0)
           : (console.error("获取字幕请求缺少必要参数 cid"),
             i({ success: !1, message: "缺少必要参数cid，请确保已获取视频信息" }),
@@ -1702,7 +1707,7 @@ function audioBufferTo16kHzMono(e) {
                   hasResult: !!(e && e[0] && e[0].result),
                   cookieLength: e && e[0] && e[0].result ? e[0].result.length : 0,
                 }),
-                e && e[0] && e[0].result && "" !== e[0].result.trim())
+                  e && e[0] && e[0].result && "" !== e[0].result.trim())
               ) {
                 const o = e[0].result;
                 (console.log("成功获取完整Cookie字符串，长度:", o.length),
@@ -1781,13 +1786,13 @@ function audioBufferTo16kHzMono(e) {
         console.log("收到测试WBI接口请求:", e),
         e.aid && e.cid
           ? (testWbiApi(e.aid, e.cid)
-              .then((e) => {
-                i(e);
-              })
-              .catch((e) => {
-                (console.error("测试WBI接口出错:", e),
-                  i({ success: !1, message: e.message || "测试WBI接口时发生错误" }));
-              }),
+            .then((e) => {
+              i(e);
+            })
+            .catch((e) => {
+              (console.error("测试WBI接口出错:", e),
+                i({ success: !1, message: e.message || "测试WBI接口时发生错误" }));
+            }),
             !0)
           : (i({ success: !1, message: "缺少必要参数aid或cid" }), !0)
       );
@@ -2051,27 +2056,27 @@ function audioBufferTo16kHzMono(e) {
             const i = await getWbiKeys();
             if (!i) throw new Error("获取Wbi签名密钥失败");
             const a = {
-                search_type: "video",
-                keyword: String(e.keyword).trim(),
-                order: t,
-                page: o,
-                page_size: 42,
-              },
+              search_type: "video",
+              keyword: String(e.keyword).trim(),
+              order: t,
+              page: o,
+              page_size: 42,
+            },
               r = `https://api.bilibili.com/x/web-interface/wbi/search/type?${encWbi(a, i.img_key, i.sub_key)}`;
             console.log("搜索页面请求URL:", r);
             const n = await fetchWithHeaders(r);
             0 === n.code && n.data
               ? s({
-                  success: !0,
-                  data: {
-                    medias: Array.isArray(n.data.result) ? n.data.result : [],
-                    page: n.data.page || o,
-                    numPages: n.data.numPages || 0,
-                    numResults: n.data.numResults || 0,
-                    keyword: a.keyword,
-                    order: t,
-                  },
-                })
+                success: !0,
+                data: {
+                  medias: Array.isArray(n.data.result) ? n.data.result : [],
+                  page: n.data.page || o,
+                  numPages: n.data.numPages || 0,
+                  numResults: n.data.numResults || 0,
+                  keyword: a.keyword,
+                  order: t,
+                },
+              })
               : s({ success: !1, message: n.message || "获取搜索页面视频列表失败", code: n.code });
           } catch (e) {
             (console.error("获取搜索页面视频列表出错:", e),
@@ -2116,27 +2121,67 @@ function audioBufferTo16kHzMono(e) {
       const { bvid: o, cid: t } = e;
       return o && t
         ? ((async () => {
+          try {
             try {
+              const e = await getBilibiliVideoInfo(o);
+              if (e?.success && e.isChargeExclusive)
+                return (
+                  console.warn("检测到充电专属视频，拦截音频转字幕:", { bvid: o, cid: t }),
+                  void i(createChargeExclusiveBlockedResult())
+                );
+            } catch (e) {
+              console.warn("转写前检查视频类型失败，继续后续流程:", e);
+            }
+            console.log("步骤1: 获取音频流 URL");
+            const s = await fetchAudioStreamUrl(o, t);
+            if (!s.success)
+              return void i({
+                success: !1,
+                message: "获取音频流失败",
+              });
+            const a = e.tabId;
+            (console.log("步骤2: 使用传入的 tabId:", a), console.log("步骤3: 下载并解码音频"));
+            const r = await fetchAndDecodeAudio(s.audioUrl, a, s.audioUrls, (e, o, i) => {
               try {
-                const e = await getBilibiliVideoInfo(o);
-                if (e?.success && e.isChargeExclusive)
-                  return (
-                    console.warn("检测到充电专属视频，拦截音频转字幕:", { bvid: o, cid: t }),
-                    void i(createChargeExclusiveBlockedResult())
-                  );
-              } catch (e) {
-                console.warn("转写前检查视频类型失败，继续后续流程:", e);
-              }
-              console.log("步骤1: 获取音频流 URL");
-              const s = await fetchAudioStreamUrl(o, t);
-              if (!s.success)
-                return void i({
-                  success: !1,
-                  message: "获取音频流失败: " + (s.message || "未知错误"),
+                chrome.runtime.sendMessage({
+                  action: "transcribeProgress",
+                  progress: e,
+                  stage: o,
+                  message: i,
                 });
-              const a = e.tabId;
-              (console.log("步骤2: 使用传入的 tabId:", a), console.log("步骤3: 下载并解码音频"));
-              const r = await fetchAndDecodeAudio(s.audioUrl, a, s.audioUrls, (e, o, i) => {
+              } catch (e) {
+                console.warn("发送进度消息失败:", e);
+              }
+            });
+            if (!r.success)
+              return void i({
+                success: !1,
+                message: "下载音频失败: " + (r.message || "未知错误"),
+              });
+            if (r.needsProcessing)
+              return void i({
+                success: !0,
+                stage: "needs_frontend_processing",
+                audioData: Array.from(r.audioData),
+                message: "请在前端解码音频",
+              });
+            (console.log("步骤4: 初始化 Whisper"),
+              (whisperTranscriber = new WhisperTranscriber()),
+              await whisperTranscriber.initialize((e, o, i) => {
+                try {
+                  chrome.runtime.sendMessage({
+                    action: "transcribeProgress",
+                    progress: e,
+                    stage: o,
+                    message: i,
+                  });
+                } catch (e) {
+                  console.warn("发送进度消息失败:", e);
+                }
+              }),
+              console.log("步骤5: 转换并转写音频"));
+            const n = audioBufferTo16kHzMono(r.audioBuffer),
+              c = await whisperTranscriber.transcribe(n, (e, o, i) => {
                 try {
                   chrome.runtime.sendMessage({
                     action: "transcribeProgress",
@@ -2148,64 +2193,24 @@ function audioBufferTo16kHzMono(e) {
                   console.warn("发送进度消息失败:", e);
                 }
               });
-              if (!r.success)
-                return void i({
-                  success: !1,
-                  message: "下载音频失败: " + (r.message || "未知错误"),
-                });
-              if (r.needsProcessing)
-                return void i({
-                  success: !0,
-                  stage: "needs_frontend_processing",
-                  audioData: Array.from(r.audioData),
-                  message: "请在前端解码音频",
-                });
-              (console.log("步骤4: 初始化 Whisper"),
-                (whisperTranscriber = new WhisperTranscriber()),
-                await whisperTranscriber.initialize((e, o, i) => {
-                  try {
-                    chrome.runtime.sendMessage({
-                      action: "transcribeProgress",
-                      progress: e,
-                      stage: o,
-                      message: i,
-                    });
-                  } catch (e) {
-                    console.warn("发送进度消息失败:", e);
-                  }
-                }),
-                console.log("步骤5: 转换并转写音频"));
-              const n = audioBufferTo16kHzMono(r.audioBuffer),
-                c = await whisperTranscriber.transcribe(n, (e, o, i) => {
-                  try {
-                    chrome.runtime.sendMessage({
-                      action: "transcribeProgress",
-                      progress: e,
-                      stage: o,
-                      message: i,
-                    });
-                  } catch (e) {
-                    console.warn("发送进度消息失败:", e);
-                  }
-                });
-              console.log("步骤6: 转换为 SRT 格式");
-              const l = convertToSRT(c.chunks);
-              (console.log("音频转字幕完成"),
-                i({
-                  success: !0,
-                  stage: "complete",
-                  srtContent: l,
-                  text: c.text,
-                  chunks: c.chunks,
-                  language: c.language,
-                  languageName: c.languageName,
-                  duration: s.duration,
-                }));
-            } catch (e) {
-              (console.error("音频转字幕出错:", e),
-                i({ success: !1, message: e.message || "音频转字幕失败" }));
-            }
-          })(),
+            console.log("步骤6: 转换为 SRT 格式");
+            const l = convertToSRT(c.chunks);
+            (console.log("音频转字幕完成"),
+              i({
+                success: !0,
+                stage: "complete",
+                srtContent: l,
+                text: c.text,
+                chunks: c.chunks,
+                language: c.language,
+                languageName: c.languageName,
+                duration: s.duration,
+              }));
+          } catch (e) {
+            (console.error("音频转字幕出错:", e),
+              i({ success: !1, message: e.message || "音频转字幕失败" }));
+          }
+        })(),
           !0)
         : (i({ success: !1, message: "缺少必要参数 bvid 或 cid" }), !0);
     }
@@ -2220,8 +2225,9 @@ function audioBufferTo16kHzMono(e) {
       chrome.storage.local.get(
         ["bilibiliCookie", "bilibiliCookieSavedAt"],
         function (t) {
-          const cookie = t.bilibiliCookie || "";
-          const savedAt = t.bilibiliCookieSavedAt || 0;
+          // 防御性处理：某些 Chrome 版本/启动时序下 t 可能为 undefined
+          const cookie = (t && t.bilibiliCookie) || "";
+          const savedAt = (t && t.bilibiliCookieSavedAt) || 0;
           const ageHours = savedAt ? (Date.now() - savedAt) / 36e5 : 0;
           const MAX_AGE_HOURS = 168; // 7 天
           const isExpired = cookie ? ageHours > MAX_AGE_HOURS : true;
@@ -2281,8 +2287,8 @@ class WhisperTranscriber {
             progress_callback: (o) => {
               (console.log("Whisper 加载进度:", o),
                 e &&
-                  void 0 !== o.progress &&
-                  e(o.progress, "loading_model", `加载模型 ${Math.round(o.progress)}%`));
+                void 0 !== o.progress &&
+                e(o.progress, "loading_model", `加载模型 ${Math.round(o.progress)}%`));
             },
           })),
           (this.initialized = !0),
