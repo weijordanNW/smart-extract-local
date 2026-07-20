@@ -2050,6 +2050,27 @@
         padding: 0 10px;
         font-size: 12px;
       }
+
+      /* 发布日期筛选区：让日期输入框自适应，不再固定 135px */
+      .video-filter-bar .filter-item-date {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .video-filter-bar .date-range {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .video-filter-bar .filter-date {
+        flex: 1 1 0;
+        min-width: 0;
+        width: auto;
+      }
+
+      .video-filter-bar .date-sep {
+        flex: 0 0 auto;
+      }
     }
 
     /* 窄屏：压缩表格列宽，确保发布日期等内容不溢出可见区域
@@ -2141,6 +2162,18 @@
       th,
       td {
         padding: 6px 4px;
+      }
+
+      /* 极窄屏：发布日期的起止输入框纵向堆叠，避免被压到无法点击 */
+      .video-filter-bar .date-range {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .video-filter-bar .date-sep {
+        text-align: center;
+        line-height: 1;
       }
     }
 
