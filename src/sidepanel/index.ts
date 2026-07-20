@@ -514,3 +514,209 @@ document.title = __LOCAL_MODE__
     setup();
   }
 })();
+
+// ============================================================================
+// 地址输入与自动识别模块
+// 监听 #urlInput 的输入，根据 B 站地址格式特征自动识别地址类型，
+// 并通过模拟点击下拉选项来同步 #urlTypeDropdown 的选中状态。
+// 不侵入旧版 script.legacy.js：仅通过 DOM 事件触发其内部的 Ye() 状态切换逻辑。
+// 识别规则（按优先级从高到低）：
+//   1. 搜索页面  search.bilibili.com/(all|video)?keyword=...
+//   2. 收藏夹    space.bilibili.com/{mid}/favlist
+//                www.bilibili.com/medialist/(detail|play)/ml{fid}
+//                www.bilibili.com/(fav|list)/(ml)?{fid}
+//                www.bilibili.com/favlist?fid={fid}
+//   3. 合集      space.bilibili.com/{mid}/lists/{season_id}
+//   4. 个人主页  space.bilibili.com/{mid} 或 space.bilibili.com/{mid}/video
+//   5. 视频选集  bilibili.com/video/(BVxxx|avxxx)?p=N (N > 1)
+//   6. 单个视频  bilibili.com/video/(BVxxx|avxxx) 或 b23.tv/{code}
+// ============================================================================
+(function initUrlAutoDetect() {
+  type UrlType = "video" | "user" | "favorite" | "collection" | "selection" | "search";
+
+  // B 站地址类型识别：返回 null 表示无法识别
+  function detectUrlType(url: string): UrlType | null {
+    const raw = String(url || "").trim();
+    if (!raw) return null;
+
+    // 规范化：补全 https:// 协议，便于后续 URL 解析
+    let normalized = raw;
+    if (!/^[a-z][a-z\d+\-.]*:\/\//i.test(normalized)) {
+      if (
+        /^(www\.|space\.|search\.)?bilibili\.com(\/|$)/i.test(normalized) ||
+        /^b23\.tv(\/|$)/i.test(normalized)
+      ) {
+        normalized = `https://${normalized}`;
+      } else {
+        return null; // 非 B 站地址
+      }
+    }
+
+    let urlObj: URL;
+    try {
+      urlObj = new URL(normalized);
+    } catch {
+      return null;
+    }
+
+    const host = urlObj.hostname.toLowerCase();
+    const path = urlObj.pathname;
+
+    // 1. 搜索页面：search.bilibili.com/(all|video)?keyword=...
+    if (
+      /^search\.bilibili\.com$/i.test(host) &&
+      /^\/(all|video)\/?$/i.test(path) &&
+      urlObj.searchParams.get("keyword")
+    ) {
+      return "search";
+    }
+
+    // 2. 收藏夹（多种格式）
+    // 2a. space.bilibili.com/{mid}/favlist
+    if (/^space\.bilibili\.com$/i.test(host) && /^\/\d+\/favlist\/?$/i.test(path)) {
+      return "favorite";
+    }
+    // 2b. www.bilibili.com/medialist/(detail|play)/ml{fid}
+    if (
+      /(^|\.)bilibili\.com$/i.test(host) &&
+      /^\/medialist\/(?:detail|play)\/ml\d+\/?$/i.test(path)
+    ) {
+      return "favorite";
+    }
+    // 2c. www.bilibili.com/(fav|list)/(ml)?{fid}
+    if (
+      /(^|\.)bilibili\.com$/i.test(host) &&
+      /^\/(?:fav|list)\/(?:ml)?\d+\/?$/i.test(path)
+    ) {
+      return "favorite";
+    }
+    // 2d. www.bilibili.com/favlist?fid={fid}
+    if (
+      /(^|\.)bilibili\.com$/i.test(host) &&
+      /^\/favlist\/?$/i.test(path) &&
+      urlObj.searchParams.get("fid")
+    ) {
+      return "favorite";
+    }
+
+    // 3. 合集：space.bilibili.com/{mid}/lists/{season_id}
+    if (/^space\.bilibili\.com$/i.test(host) && /^\/\d+\/lists\/\d+\/?$/i.test(path)) {
+      return "collection";
+    }
+
+    // 4. 个人主页：space.bilibili.com/{mid} 或 space.bilibili.com/{mid}/video
+    if (/^space\.bilibili\.com$/i.test(host)) {
+      const parts = path.split("/").filter(Boolean);
+      if (parts.length === 1 && /^\d+$/.test(parts[0])) {
+        return "user";
+      }
+      if (parts.length === 2 && /^\d+$/.test(parts[0]) && parts[1] === "video") {
+        return "user";
+      }
+    }
+
+    // 5. 视频选集 / 单个视频：bilibili.com/video/(BVxxx|avxxx)
+    if (/(^|\.)bilibili\.com$/i.test(host) && /^\/video\/(BV\w+|av\d+)/i.test(path)) {
+      const p = urlObj.searchParams.get("p");
+      if (p && parseInt(p, 10) > 1) {
+        return "selection";
+      }
+      return "video";
+    }
+
+    // 6. b23.tv 短链：默认视为单个视频
+    if (/^b23\.tv$/i.test(host) && urlObj.pathname.replace(/^\/+/, "")) {
+      return "video";
+    }
+
+    return null;
+  }
+
+  // 读取当前下拉框的选中类型
+  function getCurrentDropdownType(): UrlType | null {
+    const dropdown = document.getElementById("urlTypeDropdown");
+    if (!dropdown) return null;
+    const selected = dropdown.querySelector<HTMLElement>(".custom-select-option.selected");
+    return (selected?.getAttribute("data-value") as UrlType | null) ?? null;
+  }
+
+  // 通过模拟点击下拉选项来同步选中状态
+  // 旧版 script.legacy.js 的 Ye() 会处理选中样式、placeholder、按钮显隐等
+  function syncDropdown(type: UrlType): boolean {
+    const dropdown = document.getElementById("urlTypeDropdown");
+    if (!dropdown) return false;
+    const option = dropdown.querySelector<HTMLElement>(
+      `.custom-select-option[data-value="${type}"]`
+    );
+    if (!option) return false;
+    if (option.classList.contains("selected")) return false;
+    option.click();
+    return true;
+  }
+
+  // 简易防抖：延迟 ms 后执行 fn，期间再次调用会重置计时器
+  function debounce<T extends (...args: any[]) => void>(
+    fn: T,
+    ms: number
+  ): (...args: Parameters<T>) => void {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    return (...args: Parameters<T>) => {
+      if (timer !== null) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        fn(...args);
+      }, ms);
+    };
+  }
+
+  function setup() {
+    const inputEl = document.getElementById("urlInput") as HTMLInputElement | null;
+    if (!inputEl) return;
+    const input: HTMLInputElement = inputEl;
+
+    // 检测当前输入框中的 URL 并同步下拉框选中状态
+    function detect() {
+      const url = input.value.trim();
+      if (!url) return;
+      const type = detectUrlType(url);
+      if (!type) return; // 无法识别时不强制切换，避免覆盖用户手动选择
+      const current = getCurrentDropdownType();
+      if (type === current) return; // 已同步
+      syncDropdown(type);
+    }
+
+    const debouncedDetect = debounce(detect, 250);
+
+    // 用户输入（覆盖键盘输入与粘贴）
+    input.addEventListener("input", debouncedDetect);
+
+    // "获取地址"按钮：旧逻辑会异步设置 input.value，不触发 input 事件
+    // 用轮询检测 input.value 变化，最长等待 2 秒
+    const getPageUrlBtn = document.getElementById("getPageUrlBtn");
+    getPageUrlBtn?.addEventListener("click", () => {
+      const prev = input.value;
+      let attempts = 0;
+      const check = () => {
+        if (input.value !== prev || attempts > 20) {
+          detect();
+        } else {
+          attempts++;
+          setTimeout(check, 100);
+        }
+      };
+      setTimeout(check, 100);
+    });
+
+    // 清空按钮：旧逻辑会清空 input.value 并 focus
+    const clearBtn = document.querySelector<HTMLButtonElement>("#urlInput + .clear-btn");
+    clearBtn?.addEventListener("click", () => {
+      setTimeout(detect, 0);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setup);
+  } else {
+    setup();
+  }
+})();

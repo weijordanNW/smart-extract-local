@@ -306,20 +306,20 @@ document.addEventListener("DOMContentLoaded", function () {
       "AI转写中" !== n &&
       "转写中" !== n &&
       n !== G &&
-      !n.includes("无外挂字幕") &&
+      !n.includes("无字幕") &&
       !n.startsWith("信息不完整")
     );
   }
   function ae() {
-    return q.filter((e) => e?.subtitleStatus && e.subtitleStatus.includes("无外挂字幕")).length;
+    return q.filter((e) => e?.subtitleStatus && e.subtitleStatus.includes("无字幕")).length;
   }
   function le() {
     if (!I || !A) return;
     const e = ae();
     if (e <= 0) return (I.classList.remove("show"), void (A.textContent = ""));
     ((A.textContent = t
-      ? `${e} 个视频无外挂字幕，可点击“转写无字幕”按钮生成字幕`
-      : `${e} 个视频无外挂字幕`),
+      ? `${e} 个视频无字幕，可点击“转写无字幕”按钮生成字幕`
+      : `${e} 个视频无字幕`),
       I.classList.add("show"));
   }
   function ce(e) {
@@ -1042,7 +1042,7 @@ document.addEventListener("DOMContentLoaded", function () {
               : e.subtitleStatus &&
                 (e.subtitleStatus.includes("信息不完整") ||
                   e.subtitleStatus.includes(G) ||
-                  e.subtitleStatus.includes("无外挂字幕") ||
+                  e.subtitleStatus.includes("无字幕") ||
                   e.subtitleStatus.includes("错误") ||
                   e.subtitleStatus.includes("失败"))
                 ? `<span style="color: var(--rose);">${e.subtitleStatus}</span>`
@@ -1071,7 +1071,7 @@ document.addEventListener("DOMContentLoaded", function () {
               )}</span>`
               : te(e)
                 ? (be(e),
-                  `\n      <div class="subtitle-language-cell">\n        ${1 === e.subtitleTracks.length ? `<span class="subtitle-language-static">${ce(ge(e.subtitleTracks[0]))}</span>` : `\n          <div class="subtitle-language-select" data-index="${t}">\n            <button class="subtitle-language-trigger" type="button" data-index="${t}">\n              <span>${ce(ye(e))}</span>\n              <span>▾</span>\n            </button>\n          </div>\n        `}\n        ${re(e) ? `\n        <button\n          class="queue-transcribe-row-btn"\n          type="button"\n          data-index="${t}"\n          title="没有想要的语言？加入无外挂字幕队列"\n        >\n          转写\n        </button>\n      ` : ""}\n      </div>\n    `)
+                  `\n      <div class="subtitle-language-cell">\n        ${1 === e.subtitleTracks.length ? `<span class="subtitle-language-static">${ce(ge(e.subtitleTracks[0]))}</span>` : `\n          <div class="subtitle-language-select" data-index="${t}">\n            <button class="subtitle-language-trigger" type="button" data-index="${t}">\n              <span>${ce(ye(e))}</span>\n              <span>▾</span>\n            </button>\n          </div>\n        `}\n        ${re(e) ? `\n        <button\n          class="queue-transcribe-row-btn"\n          type="button"\n          data-index="${t}"\n          title="没有想要的语言？加入无字幕队列"\n        >\n          转写\n        </button>\n      ` : ""}\n      </div>\n    `)
                 : '<span style="color: var(--muted);">无</span>';
           })(e, t)}</td>\n        <td>\n          ${i}\n        </td>\n      `),
           T.appendChild(n));
@@ -1163,13 +1163,13 @@ document.addEventListener("DOMContentLoaded", function () {
             ? (xe(),
               (function (e) {
                 e &&
-                  ((e.subtitleStatus = "无外挂字幕"),
+                  ((e.subtitleStatus = "无字幕"),
                     (e.subtitleText = null),
                     (e.transcribedLanguage = null),
                     (e.transcribedLanguageName = null));
               })(n),
               et(),
-              Q("已加入无外挂字幕队列，可点击“转写无字幕”生成字幕"))
+              Q("已加入无字幕队列，可点击“转写无字幕”生成字幕"))
             : K("当前视频无法加入转写队列");
         });
       }),
@@ -1886,7 +1886,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     (ie(q[e]), s++, console.log(`视频 ${t.title} 因充电专属限制被跳过`));
                   else {
                     const n = a?.message || "未知原因";
-                    ((q[e].subtitleStatus = "无外挂字幕"),
+                    ((q[e].subtitleStatus = "无字幕"),
                       (q[e].subtitleText = null),
                       (q[e].subtitleTracks = []),
                       (q[e].selectedSubtitleTrackIds = []),
@@ -1944,8 +1944,8 @@ document.addEventListener("DOMContentLoaded", function () {
               a =
                 r > 0
                   ? t
-                    ? ` ${r} 个视频无外挂字幕，可点击“转写无字幕”按钮生成字幕`
-                    : ` ${r} 个视频无外挂字幕`
+                    ? ` ${r} 个视频无字幕，可点击“转写无字幕”按钮生成字幕`
+                    : ` ${r} 个视频无字幕`
                   : "";
             n > 0 && 0 === o
               ? Q(`所有字幕获取成功 (成功: ${n}${s > 0 ? ` 跳过: ${s}` : ""})。${a}`.trim())

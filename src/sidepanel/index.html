@@ -2005,6 +2005,145 @@
       display: none;
     }
 
+    /* ===== 响应式布局优化（窄屏适配）=====
+       修复点：
+       1. 「获取Cookie / 获取地址 / 获取视频」按钮在窄屏下不能自适应 → 输入行允许换行，按钮容器独占一行并按需分配宽度
+       2. 视频列表「发布日期」列在窄屏下溢出可见区域 → 通过媒体查询压缩 colgroup 列宽（!important 覆盖内联样式），并允许表格横向滚动作为兜底
+    */
+
+    /* 中等窄屏：输入行换行，按钮独占一行避免挤压输入框 */
+    @media (max-width: 540px) {
+      .input-row {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .input-label {
+        min-width: 0;
+        flex: 0 0 auto;
+      }
+
+      .input-wrapper {
+        flex: 1 1 140px;
+        min-width: 140px;
+      }
+
+      .custom-select-container {
+        flex: 0 0 auto;
+      }
+
+      .cookie-action-btn-container {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      /* cookie-tip 在窄屏下不再作为弹性占位，避免把按钮挤到换行 */
+      .cookie-tip {
+        flex: 0 0 0;
+        display: none;
+      }
+
+      .cookie-action-btn {
+        flex: 1 1 90px;
+        min-width: 0;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+    }
+
+    /* 窄屏：压缩表格列宽，确保发布日期等内容不溢出可见区域
+       使用 !important 覆盖 colgroup 内联 style="width:...;min-width:..." */
+    @media (max-width: 520px) {
+      table colgroup col:nth-child(1) {
+        width: 36px !important;
+        min-width: 36px !important;
+      }
+
+      table colgroup col:nth-child(2) {
+        width: auto !important;
+        min-width: 100px !important;
+      }
+
+      table colgroup col:nth-child(3) {
+        width: 70px !important;
+        min-width: 70px !important;
+      }
+
+      table colgroup col:nth-child(4) {
+        width: 96px !important;
+        min-width: 96px !important;
+      }
+
+      table colgroup col:nth-child(5) {
+        width: 76px !important;
+        min-width: 76px !important;
+      }
+
+      table colgroup col:nth-child(6) {
+        width: 96px !important;
+        min-width: 96px !important;
+      }
+
+      table colgroup col:nth-child(7) {
+        width: 104px !important;
+        min-width: 104px !important;
+      }
+
+      th,
+      td {
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+
+      /* 发布日期表头：让文本与排序图标紧凑排列 */
+      .th-sortable .sort-indicator {
+        margin-left: 2px;
+      }
+    }
+
+    /* 极窄屏（接近 Chrome 侧边栏最小宽度 ~320px）：进一步压缩 */
+    @media (max-width: 380px) {
+      .cookie-action-btn {
+        flex: 1 1 100%;
+      }
+
+      table colgroup col:nth-child(1) {
+        width: 30px !important;
+        min-width: 30px !important;
+      }
+
+      table colgroup col:nth-child(3) {
+        width: 60px !important;
+        min-width: 60px !important;
+      }
+
+      table colgroup col:nth-child(4) {
+        width: 88px !important;
+        min-width: 88px !important;
+      }
+
+      table colgroup col:nth-child(5) {
+        width: 68px !important;
+        min-width: 68px !important;
+      }
+
+      table colgroup col:nth-child(6) {
+        width: 88px !important;
+        min-width: 88px !important;
+      }
+
+      table colgroup col:nth-child(7) {
+        width: 96px !important;
+        min-width: 96px !important;
+      }
+
+      th,
+      td {
+        padding: 6px 4px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
 
       *,
