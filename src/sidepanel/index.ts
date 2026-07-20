@@ -9,6 +9,13 @@
 
 import "../vendor/script.legacy.js";
 
+// 运行时设置 sidepanel 的 <title>,与 manifest.name 保持一致。
+// 此文件仅由 sidepanel 加载,可以安全访问 document。
+// 不能放在 src/vendor/extension-config.js 中,因为该文件被 SW 共享,SW 无 document 会导致崩溃。
+document.title = __LOCAL_MODE__
+  ? "SmartExtract - B站字幕批量处理工具-本地版"
+  : "SmartExtract - B站字幕批量处理工具-商店版";
+
 // ============================================================================
 // 视频列表筛选条
 // 不侵入旧版 script.legacy.js：在表格行渲染完成后，按当前筛选条件对 tbody 中的
@@ -25,20 +32,59 @@ import "../vendor/script.legacy.js";
     active: false, // 是否已应用筛选（点击"查询"后置为 true）
   };
 
+  // 排序状态：null = 无排序（恢复原始 q 顺序），"asc" = 升序，"desc" = 降序
+  const sortState = {
+    direction: null as null | "asc" | "desc",
+  };
+
+  // DOM 重排标志：我们自己改变 tbody 子节点时为 true，避免 MutationObserver 递归
+  let isMutatingDom = false;
+
   function $(id: string): HTMLElement | null {
     return document.getElementById(id);
   }
 
   // 判断一行是否是"有字幕"
   // 旧渲染逻辑里：有字幕时单元格内会出现绿色 ✅ 标记 (外挂字幕/转写字幕)
+  // 替换文案后："外挂字幕" → "有字幕"
   function rowHasSubtitle(statusCell: HTMLElement): boolean {
     const txt = (statusCell.textContent || "").trim();
     if (!txt) return false;
-    // 绿色标记会带 ✅；同时兜底匹配已知有字幕文案
+    // 绿色标记会带 ✅；同时兜底匹配已知有字幕文案（含替换后的"有字幕"）
     if (txt.includes("✅")) return true;
-    return ["外挂字幕", "转写字幕", "已获取AI字幕", "已获取字幕", "B站字幕", "获取成功"].some(
-      (s) => txt.includes(s)
-    );
+    return [
+      "有字幕",
+      "转写字幕",
+      "已获取AI字幕",
+      "已获取字幕",
+      "B站字幕",
+      "获取成功",
+      "外挂字幕",
+    ].some((s) => txt.includes(s));
+  }
+
+  // 重写状态单元格的显示文案：
+  //   "外挂字幕"     → "有字幕"
+  //   "无外挂字幕"   → "无字幕"
+  // 注意：必须先替换 "无外挂字幕"，否则会被 "外挂字幕" 规则命中。
+  // 仅修改文本节点，保留 span 等样式元素。
+  function reformatStatusCell(statusCell: HTMLElement) {
+    const walker = document.createTreeWalker(statusCell, NodeFilter.SHOW_TEXT, null);
+    let node: Text | null = walker.nextNode() as Text | null;
+    while (node) {
+      const original = node.nodeValue || "";
+      if (!original) {
+        node = walker.nextNode() as Text | null;
+        continue;
+      }
+      const replaced = original
+        .replace(/无外挂字幕/g, "无字幕")
+        .replace(/外挂字幕/g, "有字幕");
+      if (replaced !== original) {
+        node.nodeValue = replaced;
+      }
+      node = walker.nextNode() as Text | null;
+    }
   }
 
   // 解析单元格中的日期文本，返回 YYYY-MM-DD 字符串；解析失败返回 ""
@@ -60,6 +106,90 @@ import "../vendor/script.legacy.js";
       return `${y}-${mo}-${da}`;
     }
     return "";
+  }
+
+  // ============================================================================
+  // 排序：按"发布日期"列排序表格行。
+  //
+  // 兼容性：
+  //   - 与筛选兼容：筛选仅修改 row 的 class/display，不改变 DOM 顺序。
+  //     排序改变 DOM 顺序后，applyFilter 仍能正确显示/隐藏行。
+  //   - 与旧逻辑重渲染兼容：通过 MutationObserver 监听 childList 变化。
+  //     检测到 legacy 重新渲染时，先分配 data-original-index 记录 q 顺序，
+  //     再重新应用排序，保持 sortState 跨重渲染持续生效。
+  //   - 避免递归：DOM 重排时设置 isMutatingDom 标志跳过 observer 回调。
+  // ============================================================================
+
+  // 给当前 tbody 中的所有行按当前 DOM 顺序分配 data-original-index，
+  // 用于"无排序"状态下恢复 legacy 渲染时的原始顺序（q 数组顺序）。
+  // 应在 legacy 重新渲染后立即调用。
+  function assignOriginalIndices() {
+    const tbody = $("videoTableBody");
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll<HTMLTableRowElement>("tr");
+    rows.forEach((row, i) => {
+      row.dataset.originalIndex = String(i);
+    });
+  }
+
+  // 根据 sortState.direction 排序 tbody 中的行；同时更新表头视觉状态。
+  // - direction === null：按 data-originalIndex 升序恢复 q 顺序
+  // - direction === "asc"：按发布日期升序（无效日期排到末尾）
+  // - direction === "desc"：按发布日期降序（无效日期排到末尾）
+  function applySort() {
+    // 更新表头视觉状态
+    const th = $("publishDateTh");
+    if (th) {
+      th.classList.remove("sort-asc", "sort-desc");
+      if (sortState.direction === "asc") th.classList.add("sort-asc");
+      else if (sortState.direction === "desc") th.classList.add("sort-desc");
+    }
+
+    const tbody = $("videoTableBody");
+    if (!tbody) return;
+
+    const allRows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>("tr"));
+    if (allRows.length === 0) return;
+
+    // 占位行（如"暂无视频"）始终排到末尾，不参与排序
+    const dataRows = allRows.filter((r) => r.cells && r.cells.length >= 7);
+    const placeholderRows = allRows.filter((r) => !r.cells || r.cells.length < 7);
+
+    if (sortState.direction === "asc" || sortState.direction === "desc") {
+      const dir = sortState.direction;
+      dataRows.sort((a, b) => {
+        const aDate = parseCellDate(a.cells[3]?.textContent || "");
+        const bDate = parseCellDate(b.cells[3]?.textContent || "");
+        // 无效日期一律排到最后（与方向无关，保持稳定）
+        if (!aDate && !bDate) return 0;
+        if (!aDate) return 1;
+        if (!bDate) return -1;
+        const cmp = aDate.localeCompare(bDate);
+        return dir === "asc" ? cmp : -cmp;
+      });
+    } else {
+      // 无排序：按原始 q 顺序恢复
+      dataRows.sort((a, b) => {
+        const ai = parseInt(a.dataset.originalIndex || "0", 10);
+        const bi = parseInt(b.dataset.originalIndex || "0", 10);
+        return ai - bi;
+      });
+    }
+
+    // 重新插入：数据行在前，占位行在后
+    isMutatingDom = true;
+    dataRows.forEach((r) => tbody.appendChild(r));
+    placeholderRows.forEach((r) => tbody.appendChild(r));
+    isMutatingDom = false;
+  }
+
+  // 排序按钮点击：循环切换 无 -> 升序 -> 降序 -> 无
+  function onSortClick() {
+    if (sortState.direction === null) sortState.direction = "asc";
+    else if (sortState.direction === "asc") sortState.direction = "desc";
+    else sortState.direction = null;
+    applySort();
+    requestAnimationFrame(updateOverflowTitles);
   }
 
   // 单行是否匹配当前筛选条件
@@ -99,6 +229,7 @@ import "../vendor/script.legacy.js";
   }
 
   // 应用筛选：遍历 tbody 行，按匹配结果设置可见性
+  // 同时对字幕状态单元格做文案重写（外挂字幕→有字幕 / 无外挂字幕→无字幕）
   function applyFilter() {
     const tbody = $("videoTableBody") as HTMLTableSectionElement | null;
     const info = $("filterResultInfo");
@@ -110,7 +241,11 @@ import "../vendor/script.legacy.js";
 
     rows.forEach((row) => {
       const isDataRow = row.cells && row.cells.length >= 7;
-      if (isDataRow) dataRowCount++;
+      if (isDataRow) {
+        dataRowCount++;
+        // 重写状态文案（幂等，多次调用安全）
+        reformatStatusCell(row.cells[4] as HTMLElement);
+      }
 
       if (!filterState.active) {
         row.classList.remove("filter-hidden");
@@ -202,6 +337,18 @@ import "../vendor/script.legacy.js";
     }
   }
 
+  // 简易防抖：延迟 ms 后执行 fn，期间再次调用会重置计时器
+  function debounce(fn: () => void, ms: number): () => void {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    return () => {
+      if (timer !== null) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        fn();
+      }, ms);
+    };
+  }
+
   function setup() {
     const tbody = $("videoTableBody");
     if (!tbody) return;
@@ -215,19 +362,77 @@ import "../vendor/script.legacy.js";
 
     applyBtn?.addEventListener("click", onApply);
     resetBtn?.addEventListener("click", resetFilter);
+
+    // 关键词：实时防抖查询（300ms）
+    const debouncedApply = debounce(onApply, 300);
+    kw?.addEventListener("input", debouncedApply);
     kw?.addEventListener("keydown", onKeydown);
+
+    // 字幕状态下拉：change 时立即查询
+    sel?.addEventListener("change", onApply);
     sel?.addEventListener("keydown", onKeydown);
+
+    // 日期范围：change 时立即查询（用户已完成选择）
+    ds?.addEventListener("change", onApply);
+    de?.addEventListener("change", onApply);
     ds?.addEventListener("keydown", onKeydown);
     de?.addEventListener("keydown", onKeydown);
 
-    // 监听旧逻辑重渲染表格：childList 变化时重新应用筛选
+    // 监听旧逻辑重渲染表格：childList 变化时重新应用筛选 + 排序
     const observer = new MutationObserver(() => {
+      // 我们自己重排 DOM 时不处理，避免递归
+      if (isMutatingDom) return;
+      // legacy 重新渲染后，DOM 顺序即为 q 顺序，记录原始索引
+      // 以便用户切换到"无排序"时能恢复
+      assignOriginalIndices();
       applyFilter();
+      applySort();
+      // 表格行重渲染后，给溢出的 td 补 title，使鼠标悬浮可看完整内容
+      requestAnimationFrame(updateOverflowTitles);
     });
     observer.observe(tbody, { childList: true });
 
+    // 排序表头点击：循环切换 升序 -> 降序 -> 无
+    $("publishDateTh")?.addEventListener("click", onSortClick);
+
     // 首次应用一次（初始化状态）
+    assignOriginalIndices();
     applyFilter();
+    applySort();
+    requestAnimationFrame(updateOverflowTitles);
+  }
+
+  // 表格 fixed 布局下，对溢出的单元格（scrollWidth > clientWidth）
+  // 同步设置 title 属性，使鼠标悬浮时浏览器原生 tooltip 可见完整文本。
+  // 跳过：
+  //   - col 2（标题）：保留换行，不截断
+  //   - col 7（操作）：内部按钮已自带 title
+  function updateOverflowTitles() {
+    const tbody = $("videoTableBody");
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll<HTMLTableRowElement>("tr");
+    rows.forEach((row) => {
+      const cells = row.cells;
+      if (!cells || cells.length < 7) return;
+      for (let i = 0; i < cells.length; i++) {
+        // 跳过标题列（索引 1）和操作列（索引 6）
+        if (i === 1 || i === 6) continue;
+        const cell = cells[i] as HTMLElement;
+        const text = (cell.textContent || "").trim();
+        if (!text) {
+          if (cell.hasAttribute("title")) cell.removeAttribute("title");
+          continue;
+        }
+        // 溢出则加 title，未溢出则移除以避免遗留
+        if (cell.scrollWidth > cell.clientWidth) {
+          if (cell.getAttribute("title") !== text) {
+            cell.setAttribute("title", text);
+          }
+        } else if (cell.hasAttribute("title")) {
+          cell.removeAttribute("title");
+        }
+      }
+    });
   }
 
   if (document.readyState === "loading") {

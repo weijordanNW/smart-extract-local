@@ -1165,6 +1165,8 @@
     table {
       width: 100%;
       border-collapse: collapse;
+      /* 强制按 colgroup 列宽分配，避免表体内容撑开列宽导致与表头错位 */
+      table-layout: fixed;
     }
 
     th,
@@ -1173,6 +1175,10 @@
       text-align: left;
       border-bottom: 1px solid var(--border);
       color: var(--text);
+      /* fixed 布局下默认按列宽截断，溢出显示省略号 */
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     th:nth-child(1),
@@ -1186,10 +1192,13 @@
     th:nth-child(2),
     td:nth-child(2) {
       width: auto;
-      min-width: 180px;
+      min-width: 140px;
       white-space: normal;
       word-break: break-word;
       padding-left: 12px;
+      /* 标题列保留换行，不应用 ellipsis 截断 */
+      overflow: visible;
+      text-overflow: clip;
     }
 
     td:nth-child(2) {
@@ -1199,11 +1208,12 @@
     th:nth-child(3),
     td:nth-child(3) {
       width: 100px;
+      text-align: center;
     }
 
     th:nth-child(4),
     td:nth-child(4) {
-      width: 100px;
+      width: 130px;
       text-align: center;
     }
 
@@ -1223,7 +1233,7 @@
 
     th:nth-child(7),
     td:nth-child(7) {
-      width: 100px;
+      width: 140px;
       text-align: center;
       white-space: nowrap;
     }
@@ -1233,6 +1243,63 @@
       color: var(--muted);
       font-size: 12px;
       font-weight: 700;
+    }
+
+    /* ===== 排序表头 ===== */
+    .th-sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color var(--dur-2) var(--ease);
+      /* fixed 布局下默认 overflow:hidden 会截断排序图标，这里覆盖 */
+      overflow: visible;
+      text-overflow: clip;
+    }
+
+    .th-sortable:hover {
+      color: var(--accent);
+    }
+
+    .sort-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+      vertical-align: middle;
+      transition: color var(--dur-2) var(--ease);
+    }
+
+    .sort-indicator svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .sort-indicator .sort-arrow-up,
+    .sort-indicator .sort-arrow-down {
+      fill: var(--soft);
+      opacity: 1;
+      transition: fill var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease);
+    }
+
+    /* 升序：上箭头高亮，下箭头淡 */
+    .th-sortable.sort-asc .sort-arrow-up {
+      fill: var(--accent);
+      opacity: 1;
+    }
+
+    .th-sortable.sort-asc .sort-arrow-down {
+      fill: var(--soft);
+      opacity: 0.35;
+    }
+
+    /* 降序：下箭头高亮，上箭头淡 */
+    .th-sortable.sort-desc .sort-arrow-down {
+      fill: var(--accent);
+      opacity: 1;
+    }
+
+    .th-sortable.sort-desc .sort-arrow-up {
+      fill: var(--soft);
+      opacity: 0.35;
     }
 
     tbody tr {
@@ -2200,12 +2267,12 @@
         <table style="width: 100%; border-collapse: collapse">
           <colgroup>
             <col style="width: 50px; min-width: 50px" />
-            <col style="width: auto; min-width: 180px" />
+            <col style="width: auto; min-width: 140px" />
             <col style="width: 100px; min-width: 100px" />
-            <col style="width: 100px; min-width: 100px" />
+            <col style="width: 130px; min-width: 130px" />
             <col style="width: 120px; min-width: 120px" />
             <col style="width: 150px; min-width: 150px" />
-            <col style="width: 100px; min-width: 100px" />
+            <col style="width: 140px; min-width: 140px" />
           </colgroup>
           <thead>
             <tr>
@@ -2229,7 +2296,7 @@
                     background-color: var(--surface-muted);
                     border-bottom: 1px solid var(--border-strong);
                     padding: 12px;
-                    text-align: left;
+                    text-align: center;
                   ">
                 作者
               </th>
@@ -2238,8 +2305,14 @@
                     border-bottom: 1px solid var(--border-strong);
                     padding: 12px;
                     text-align: center;
-                  ">
+                  " class="th-sortable" id="publishDateTh" title="点击切换排序（升序 / 降序 / 无）">
                 发布日期
+                <span class="sort-indicator" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path class="sort-arrow-up" d="M7 14l5-5 5 5z"></path>
+                    <path class="sort-arrow-down" d="M7 10l5 5 5-5z"></path>
+                  </svg>
+                </span>
               </th>
               <th style="
                     background-color: var(--surface-muted);
@@ -2290,12 +2363,12 @@
         <table id="videoTable" style="width: 100%; border-collapse: collapse; margin-top: 0">
           <colgroup>
             <col style="width: 50px; min-width: 50px" />
-            <col style="width: auto; min-width: 180px" />
+            <col style="width: auto; min-width: 140px" />
             <col style="width: 100px; min-width: 100px" />
-            <col style="width: 100px; min-width: 100px" />
+            <col style="width: 130px; min-width: 130px" />
             <col style="width: 120px; min-width: 120px" />
             <col style="width: 150px; min-width: 150px" />
-            <col style="width: 100px; min-width: 100px" />
+            <col style="width: 140px; min-width: 140px" />
           </colgroup>
           <tbody id="videoTableBody"></tbody>
         </table>
