@@ -1,0 +1,22 @@
+{
+  "name": "SmartExtract-local",
+  "version": "2.0.0",
+  "description": "SmartExtract - B站字幕批量下载工具 (local edition)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit",
+    "zip": "node scripts/zip.mjs"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0",
+    "@types/chrome": "^0.0.260",
+    "@types/node": "^26.1.1",
+    "adm-zip": "^0.5.16",
+    "typescript": "^5.4.0",
+    "vite": "^5.2.0"
+  }
+}

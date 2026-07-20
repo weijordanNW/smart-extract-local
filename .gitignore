@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.zip
+.DS_Store
+.trae/
+*.log
+
+# ONNX model files (large, do not commit; download separately)
+*.onnx
