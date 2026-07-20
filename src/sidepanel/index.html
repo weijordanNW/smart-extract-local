@@ -643,9 +643,9 @@
     .error-toast,
     .success-toast {
       position: fixed;
-      top: 35%;
+      top: 20px;
       left: 50%;
-      transform: translate(-50%, -50%) scale(.8);
+      transform: translate(-50%, 0) scale(.8);
       background: var(--glass-strong);
       backdrop-filter: var(--blur);
       -webkit-backdrop-filter: var(--blur);
@@ -667,7 +667,7 @@
 
     .error-toast.show,
     .success-toast.show {
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(-50%, 0) scale(1);
       opacity: 1;
       visibility: visible;
     }
