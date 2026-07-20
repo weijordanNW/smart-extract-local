@@ -996,6 +996,142 @@
       overflow: hidden;
     }
 
+    /* ===== 视频列表筛选条 ===== */
+    .video-filter-bar {
+      margin-bottom: 12px;
+      padding: 12px 14px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+    }
+
+    .video-filter-bar .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .video-filter-bar .filter-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .video-filter-bar .filter-item-search {
+      flex: 1 1 220px;
+      min-width: 180px;
+    }
+
+    .video-filter-bar .filter-item-date {
+      flex: 1 1 300px;
+    }
+
+    .video-filter-bar .filter-buttons {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .video-filter-bar .filter-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .video-filter-bar .filter-input,
+    .video-filter-bar .filter-select {
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      height: 32px;
+      box-sizing: border-box;
+    }
+
+    .video-filter-bar .filter-input:focus,
+    .video-filter-bar .filter-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .video-filter-bar .filter-select {
+      cursor: pointer;
+      min-width: 120px;
+    }
+
+    .video-filter-bar .date-range {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .video-filter-bar .filter-date {
+      width: 135px;
+    }
+
+    .video-filter-bar .date-sep {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .video-filter-bar .filter-btn {
+      padding: 6px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      height: 32px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .video-filter-bar .filter-btn-reset:hover {
+      background: var(--surface-inset);
+      border-color: var(--muted);
+    }
+
+    .video-filter-bar .filter-btn-apply {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .video-filter-bar .filter-btn-apply:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .video-filter-bar .filter-result-info {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 0;
+    }
+
+    .video-filter-bar .filter-result-info .count-num {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .video-filter-bar .filter-result-info.active {
+      display: block;
+    }
+
+    /* 当筛选激活时，行隐藏样式 */
+    #videoTableBody tr.filter-hidden {
+      display: none;
+    }
+
     .table-body-container {
       max-height: 400px;
       overflow-y: auto;
@@ -2029,6 +2165,35 @@
         </div>
         <div id="noSubtitleBannerText" class="no-subtitle-banner-text"></div>
       </div>
+    </div>
+    <div class="video-filter-bar" id="videoFilterBar">
+      <div class="filter-row">
+        <div class="filter-item filter-item-search">
+          <label class="filter-label" for="filterKeyword">关键词</label>
+          <input type="text" id="filterKeyword" class="filter-input" placeholder="搜索标题或作者" autocomplete="off" />
+        </div>
+        <div class="filter-item">
+          <label class="filter-label" for="filterSubtitleStatus">字幕状态</label>
+          <select id="filterSubtitleStatus" class="filter-select">
+            <option value="">全部</option>
+            <option value="has">有字幕</option>
+            <option value="none">无字幕</option>
+          </select>
+        </div>
+        <div class="filter-item filter-item-date">
+          <label class="filter-label">发布日期</label>
+          <div class="date-range">
+            <input type="date" id="filterDateStart" class="filter-input filter-date" />
+            <span class="date-sep">至</span>
+            <input type="date" id="filterDateEnd" class="filter-input filter-date" />
+          </div>
+        </div>
+        <div class="filter-item filter-buttons">
+          <button id="filterResetBtn" class="filter-btn filter-btn-reset" type="button">重置</button>
+          <button id="filterApplyBtn" class="filter-btn filter-btn-apply" type="button">查询</button>
+        </div>
+      </div>
+      <div class="filter-result-info" id="filterResultInfo" style="display: none;"></div>
     </div>
     <div class="table-container" style="width: 100%; overflow: hidden">
       <div style="overflow: hidden; width: 100%" id="tableHeaderContainer">
