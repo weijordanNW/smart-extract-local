@@ -720,3 +720,474 @@ document.title = __LOCAL_MODE__
     setup();
   }
 })();
+
+// ============================================================================
+// 操作模式选项卡 (自定义模式 / 直接模式 / 发送模式)
+//
+// - 自定义模式 (默认): 保持现有手动操作流程不变
+// - 直接模式: 用户点击"获取视频"后，自动执行 获取字幕 → 转写无字幕(如需) 流程
+// - 发送模式: 在直接模式基础上，额外自动执行 发送字幕 到 SmartDraw 流程
+//
+// 不侵入旧版 script.legacy.js：通过监听按钮点击和表格变化，以"外部编排"的
+// 方式串联现有按钮功能，实现一键自动化。
+// ============================================================================
+(function initModeTabs() {
+  type Mode = "custom" | "direct" | "send";
+  const STORAGE_KEY = "smartextract_operation_mode";
+  const DEFAULT_MODE: Mode = "custom";
+
+  const $ = (id: string): HTMLElement | null => document.getElementById(id);
+
+  const modeTabs = $("modeTabs");
+  const tabCustom = $("modeTabCustom");
+  const tabDirect = $("modeTabDirect");
+  const tabSend = $("modeTabSend");
+  if (!modeTabs || !tabCustom || !tabDirect || !tabSend) {
+    console.warn("[ModeTabs] 找不到选项卡元素，模块未初始化");
+    return;
+  }
+
+  let currentMode: Mode = DEFAULT_MODE;
+  let pipelineRunning = false; // 防止并发执行
+  let pipelineArmed = false; // 标记"获取视频"已被点击，等待视频入表后启动流水线
+  let armTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  // ---- 状态持久化 ----
+  function loadMode(): Promise<Mode> {
+    return new Promise((resolve) => {
+      try {
+        chrome.storage.local.get([STORAGE_KEY], (res) => {
+          const m = res?.[STORAGE_KEY];
+          resolve(m === "direct" || m === "send" ? m : DEFAULT_MODE);
+        });
+      } catch {
+        resolve(DEFAULT_MODE);
+      }
+    });
+  }
+
+  function saveMode(mode: Mode) {
+    try {
+      chrome.storage.local.set({ [STORAGE_KEY]: mode });
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // ---- UI 更新 ----
+  function applyMode(mode: Mode, opts?: { autoStart?: boolean }) {
+    const previousMode = currentMode;
+    currentMode = mode;
+    [tabCustom, tabDirect, tabSend].forEach((tab) => {
+      if (!tab) return;
+      const isActive = tab.dataset.mode === mode;
+      tab.classList.toggle("active", isActive);
+      tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+    saveMode(mode);
+    console.log(`[ModeTabs] 当前模式: ${mode} (之前: ${previousMode})`);
+
+    // 切换到 direct/send 模式时，若表格已有视频，自动启动流水线
+    // 这样用户切换模式后无需再点"获取视频"即可看到自动化效果
+    const autoStart = opts?.autoStart !== false;
+    if (
+      autoStart &&
+      (mode === "direct" || mode === "send") &&
+      previousMode !== mode &&
+      !pipelineRunning
+    ) {
+      const stats = getTableStats();
+      if (stats.total > 0) {
+        const label = mode === "send" ? "发送模式" : "直接模式";
+        console.log(
+          `[ModeTabs] 切换到${label}，检测到 ${stats.total} 个视频，自动启动流水线`
+        );
+        notify(`${label}：检测到已有视频，自动启动流水线...`, "info");
+        // 延迟 500ms 让用户看到 Tab 切换的视觉反馈
+        setTimeout(() => {
+          if (currentMode === mode && !pipelineRunning) {
+            runPipeline(mode);
+          }
+        }, 500);
+      } else {
+        const label = mode === "send" ? "发送模式" : "直接模式";
+        notify(`${label}：请点击"获取视频"按钮，将自动执行后续步骤`, "info");
+      }
+    }
+  }
+
+  function setRunning(running: boolean) {
+    pipelineRunning = running;
+    [tabDirect, tabSend].forEach((tab) => {
+      if (!tab) return;
+      tab.classList.toggle("is-running", running && tab.dataset.mode === currentMode);
+    });
+  }
+
+  // ---- 通知 (复用旧版 toast 元素) ----
+  function notify(message: string, type: "info" | "success" | "error" = "info") {
+    const isErr = type === "error";
+    const toast = isErr ? $("errorToast") : $("successToast");
+    if (!toast) return;
+    const msgSel = isErr ? ".error-toast-message" : ".success-toast-message";
+    const closeSel = isErr ? ".error-toast-close" : ".success-toast-close";
+    const msgEl = toast.querySelector(msgSel);
+    if (msgEl) msgEl.textContent = message;
+    toast.classList.add("show");
+    const closeBtn = toast.querySelector(closeSel);
+    const hide = () => {
+      toast.classList.remove("show");
+      closeBtn?.removeEventListener("click", hide);
+    };
+    closeBtn?.addEventListener("click", hide);
+    setTimeout(hide, 3000);
+  }
+
+  // ---- 工具函数 ----
+  function sleep(ms: number): Promise<void> {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  // 等待按钮从禁用状态恢复为可用(用于检测批量操作完成)
+  function waitButtonEnabled(
+    btn: HTMLElement | null,
+    timeoutMs: number,
+    intervalMs = 500
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (!btn) return resolve(false);
+      const start = Date.now();
+      let wasDisabled = false;
+      const check = () => {
+        const disabled = (btn as HTMLButtonElement).disabled;
+        if (disabled) wasDisabled = true;
+        if (wasDisabled && !disabled) return resolve(true);
+        if (Date.now() - start >= timeoutMs) return resolve(false);
+        setTimeout(check, intervalMs);
+      };
+      setTimeout(check, intervalMs);
+    });
+  }
+
+  // 等待 Cookie 输入框有值
+  function waitCookieFilled(timeoutMs: number, intervalMs = 500): Promise<boolean> {
+    const input = $("bilibiliCookie") as HTMLInputElement | null;
+    return new Promise((resolve) => {
+      if (!input) return resolve(false);
+      if (input.value.trim()) return resolve(true);
+      const start = Date.now();
+      const check = () => {
+        if (input.value.trim()) return resolve(true);
+        if (Date.now() - start >= timeoutMs) return resolve(false);
+        setTimeout(check, intervalMs);
+      };
+      setTimeout(check, intervalMs);
+    });
+  }
+
+  // 判断是否本地版(支持转写)
+  function isLocalMode(): boolean {
+    const btn = $("transcribeAudioBtn");
+    if (!btn) return false;
+    const style = window.getComputedStyle(btn);
+    return style.display !== "none" && btn.getAttribute("aria-hidden") !== "true";
+  }
+
+  // 统计表格中各状态的视频数量
+  function getTableStats() {
+    const stats = { total: 0, hasSub: 0, noSub: 0, pending: 0, transcribing: 0 };
+    const tbody = $("videoTableBody");
+    if (!tbody) return stats;
+    const rows = tbody.querySelectorAll("tr");
+    rows.forEach((row) => {
+      const cells = row.querySelectorAll("td");
+      if (cells.length < 5) return; // 跳过占位行
+      stats.total++;
+      const statusText = (cells[4]?.textContent || "").trim();
+      if (
+        statusText.includes("✅") ||
+        statusText.includes("有字幕") ||
+        statusText.includes("转写字幕") ||
+        statusText.includes("外挂字幕")
+      ) {
+        stats.hasSub++;
+      } else if (statusText.includes("无字幕")) {
+        stats.noSub++;
+      } else if (statusText.includes("转写中") || statusText.includes("AI转写中")) {
+        stats.transcribing++;
+      } else if (statusText.includes("获取中") || statusText.includes("未获取")) {
+        stats.pending++;
+      }
+    });
+    return stats;
+  }
+
+  // 自动点击转写确认对话框的"确认转写"按钮
+  function autoConfirmTranscribeDialog(timeoutMs = 8000): Promise<boolean> {
+    return new Promise((resolve) => {
+      const start = Date.now();
+      const check = () => {
+        const buttons = document.querySelectorAll("button");
+        for (const btn of buttons) {
+          if (btn.textContent?.trim() === "确认转写") {
+            (btn as HTMLButtonElement).click();
+            return resolve(true);
+          }
+        }
+        if (Date.now() - start >= timeoutMs) return resolve(false);
+        setTimeout(check, 300);
+      };
+      check();
+    });
+  }
+
+  // 武装流水线：标记"获取视频"已被点击，等待视频入表后启动
+  function armPipeline() {
+    pipelineArmed = true;
+    if (armTimeout) clearTimeout(armTimeout);
+    // 60秒内没有视频入表则取消武装
+    armTimeout = setTimeout(() => {
+      pipelineArmed = false;
+      armTimeout = null;
+    }, 60000);
+  }
+
+  // ---- 流水线主流程 ----
+  async function runPipeline(mode: "direct" | "send") {
+    if (pipelineRunning) {
+      console.log("[ModeTabs] 流水线正在运行，跳过");
+      return;
+    }
+    setRunning(true);
+    const modeLabel = mode === "send" ? "发送模式" : "直接模式";
+    console.log(`[ModeTabs] ${modeLabel} 流水线启动`);
+
+    try {
+      // 步骤 1: 检查 Cookie
+      const cookieInput = $("bilibiliCookie") as HTMLInputElement | null;
+      if (cookieInput && !cookieInput.value.trim()) {
+        notify("未检测到 Cookie，正在自动获取...", "info");
+        const getCookieBtn = $("getCookieBtn") as HTMLButtonElement | null;
+        if (!getCookieBtn) {
+          notify("找不到获取 Cookie 按钮", "error");
+          return;
+        }
+        getCookieBtn.click();
+        const ok = await waitCookieFilled(60000);
+        if (!ok) {
+          notify("Cookie 获取超时，流水线中止", "error");
+          return;
+        }
+        notify("Cookie 获取成功，继续执行...", "success");
+      }
+
+      // 步骤 2: 若表格为空，自动获取地址 + 获取视频
+      if (getTableStats().total === 0) {
+        const urlInput = $("urlInput") as HTMLInputElement | null;
+        // 2a: URL 输入框为空 → 点击"获取地址"从当前 tab 拉取
+        if (urlInput && !urlInput.value.trim()) {
+          const getPageUrlBtn = $("getPageUrlBtn") as HTMLButtonElement | null;
+          if (getPageUrlBtn) {
+            notify(`${modeLabel}：正在获取当前页面地址...`, "info");
+            getPageUrlBtn.click();
+            // 等待 URL 填入输入框（最多 10 秒）
+            const urlStart = Date.now();
+            while (!urlInput.value.trim() && Date.now() - urlStart < 10000) {
+              await sleep(300);
+            }
+            if (!urlInput.value.trim()) {
+              notify("未能获取当前页面地址，请确保当前 tab 是 B站页面", "error");
+              return;
+            }
+          }
+        }
+        // 2b: 点击"获取视频"按钮（generateUrlBtn 或 getFavoriteBtn，取可见的那个）
+        const generateUrlBtn = $("generateUrlBtn") as HTMLButtonElement | null;
+        const getFavoriteBtn = $("getFavoriteBtn") as HTMLButtonElement | null;
+        const activeBtn =
+          generateUrlBtn && generateUrlBtn.style.display !== "none"
+            ? generateUrlBtn
+            : getFavoriteBtn;
+        if (!activeBtn) {
+          notify("找不到获取视频按钮", "error");
+          return;
+        }
+        notify(`${modeLabel}：正在获取视频...`, "info");
+        activeBtn.click();
+        // 等待视频入表（最多 20 秒）
+        let waitCount = 0;
+        while (getTableStats().total === 0 && waitCount < 40) {
+          await sleep(500);
+          waitCount++;
+        }
+        if (getTableStats().total === 0) {
+          notify("未获取到视频，流水线中止", "error");
+          return;
+        }
+      }
+
+      // 步骤 3: 自动获取字幕
+      const batchBtn = $("batchGetSubtitleBtn") as HTMLButtonElement | null;
+      if (!batchBtn) {
+        notify("找不到获取字幕按钮", "error");
+        return;
+      }
+      let stats = getTableStats();
+      if (stats.pending > 0 || (stats.hasSub === 0 && stats.noSub === 0 && stats.total > 0)) {
+        notify(`${modeLabel}：正在自动获取字幕...`, "info");
+        batchBtn.click();
+        const ok = await waitButtonEnabled(batchBtn, 300000);
+        if (!ok) {
+          notify("获取字幕超时，流水线中止", "error");
+          return;
+        }
+      }
+
+      // 步骤 4: 自动转写无字幕(仅本地版)
+      stats = getTableStats();
+      if (stats.noSub > 0 && isLocalMode()) {
+        const transcribeBtn = $("transcribeAudioBtn") as HTMLButtonElement | null;
+        if (transcribeBtn) {
+          notify(
+            `${modeLabel}：检测到 ${stats.noSub} 个无字幕视频，开始自动转写...`,
+            "info"
+          );
+          transcribeBtn.click();
+          // 自动确认转写对话框
+          await autoConfirmTranscribeDialog();
+          // 等待 200ms 确保 We(!0) 已执行（按钮已禁用）
+          await sleep(200);
+          const ok = await waitButtonEnabled(transcribeBtn, 1800000);
+          if (!ok) {
+            notify("转写超时，继续后续步骤", "error");
+          }
+        }
+      } else if (stats.noSub > 0 && !isLocalMode()) {
+        notify(`${stats.noSub} 个视频无字幕，当前版本不支持转写`, "info");
+      }
+
+      // 步骤 5: 发送模式 - 自动发送字幕到 SmartDraw
+      stats = getTableStats();
+      if (mode === "send") {
+        if (stats.hasSub === 0) {
+          notify("没有可发送的字幕，流水线结束", "error");
+          return;
+        }
+        const sendBtn = $("sendSubtitlesBtn") as HTMLButtonElement | null;
+        if (!sendBtn) {
+          notify("找不到发送字幕按钮", "error");
+          return;
+        }
+        notify(
+          `发送模式：正在自动发送 ${stats.hasSub} 个视频的字幕到 SmartDraw...`,
+          "info"
+        );
+        sendBtn.click();
+        await sleep(2000);
+        notify(`${modeLabel} 流水线执行完成，即将关闭侧边栏...`, "success");
+        // 步骤 6: 关闭侧边栏（仅发送模式）
+        // chrome.sidePanel.close() 只能在 SW 中调用，需通过消息传递
+        try {
+          const win = await chrome.windows.getCurrent();
+          await chrome.runtime.sendMessage({
+            action: "closeSidePanel",
+            windowId: win.id,
+          });
+          console.log("[ModeTabs] 侧边栏关闭请求已发送");
+        } catch (err) {
+          console.warn("[ModeTabs] 关闭侧边栏失败:", err);
+        }
+      } else {
+        notify(`直接模式完成：成功获取 ${stats.hasSub} 个视频的字幕`, "success");
+      }
+    } catch (err) {
+      console.error("[ModeTabs] 流水线异常:", err);
+      notify(`流水线异常: ${(err as Error)?.message || "未知错误"}`, "error");
+    } finally {
+      setRunning(false);
+      // 流水线运行期间若有新视频入表(pipelineArmed 被重新设置)，再运行一次
+      if (pipelineArmed && getTableStats().total > 0) {
+        pipelineArmed = false;
+        if (armTimeout) {
+          clearTimeout(armTimeout);
+          armTimeout = null;
+        }
+        setTimeout(() => runPipeline(currentMode as "direct" | "send"), 1000);
+      }
+    }
+  }
+
+  // ---- 事件绑定 ----
+  // 选项卡点击切换
+  [tabCustom, tabDirect, tabSend].forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const mode = tab.dataset.mode as Mode;
+      if (mode && mode !== currentMode) {
+        applyMode(mode);
+      }
+    });
+  });
+
+  // 监听"获取视频"按钮点击，在 direct/send 模式下武装流水线
+  const generateUrlBtn = $("generateUrlBtn");
+  const getFavoriteBtn = $("getFavoriteBtn");
+  [generateUrlBtn, getFavoriteBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      if (currentMode === "direct" || currentMode === "send") {
+        armPipeline();
+        console.log(`[ModeTabs] 获取视频被点击，${currentMode}模式流水线已武装`);
+      }
+    });
+  });
+
+  // 监听表格变化，当有新视频入表且流水线已武装时启动
+  const tbody = $("videoTableBody");
+  if (tbody) {
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let lastRowCount = 0;
+    const observer = new MutationObserver(() => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        const currentRowCount = tbody.querySelectorAll("tr").length;
+        if (
+          currentRowCount > 0 &&
+          currentRowCount > lastRowCount &&
+          pipelineArmed &&
+          !pipelineRunning
+        ) {
+          pipelineArmed = false;
+          if (armTimeout) {
+            clearTimeout(armTimeout);
+            armTimeout = null;
+          }
+          // 延迟一下确保表格渲染完成
+          setTimeout(() => {
+            runPipeline(currentMode as "direct" | "send");
+          }, 800);
+        }
+        lastRowCount = currentRowCount;
+      }, 600);
+    });
+    observer.observe(tbody, { childList: true });
+  }
+
+  // ---- 初始化 ----
+  // 插件打开时，若记忆的模式是 direct/send，自动启动完整流水线
+  // （获取地址 → 获取视频 → 获取字幕 → 转写 → 发送）
+  // 这正是用户原始需求："选择直接模式后，下次点击插件时自动执行"
+  loadMode().then((mode) => {
+    applyMode(mode, { autoStart: false });
+    console.log(`[ModeTabs] 初始化完成，当前模式: ${mode}`);
+    if (mode === "direct" || mode === "send") {
+      const label = mode === "send" ? "发送模式" : "直接模式";
+      console.log(`[ModeTabs] 检测到${label}，1 秒后自动启动流水线`);
+      notify(`${label}：即将自动执行完整流程...`, "info");
+      setTimeout(() => {
+        if (!pipelineRunning) {
+          runPipeline(mode);
+        }
+      }, 1000);
+    }
+  });
+})();

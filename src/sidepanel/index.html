@@ -161,6 +161,106 @@
       animation: spin 1.5s linear infinite;
     }
 
+    /* ===== mode tabs (直接/自定义/发送 模式切换) ===== */
+    .mode-tabs {
+      width: 95%;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-xs);
+      box-sizing: border-box;
+    }
+
+    .mode-tab {
+      flex: 1;
+      min-height: 36px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-sizing: border-box;
+      transition: background var(--dur-2) var(--ease),
+        color var(--dur-2) var(--ease),
+        box-shadow var(--dur-2) var(--ease),
+        transform var(--dur-1) var(--ease);
+    }
+
+    .mode-tab:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .mode-tab:active {
+      transform: scale(.97);
+    }
+
+    .mode-tab:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, .16);
+    }
+
+    .mode-tab.active {
+      background: var(--accent-grad);
+      color: var(--on-accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tab.active:hover {
+      color: var(--on-accent);
+    }
+
+    .mode-tab svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .mode-tab .mode-tab-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-tab-pipeline-badge {
+      display: none;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: var(--r-full);
+      background: rgba(255, 255, 255, .25);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    .mode-tab.active.is-running .mode-tab-pipeline-badge {
+      display: inline-block;
+    }
+
+    @media (max-width: 480px) {
+      .mode-tab {
+        padding: 0 6px;
+        font-size: 12px;
+        gap: 4px;
+      }
+
+      .mode-tab svg {
+        width: 12px;
+        height: 12px;
+      }
+    }
+
     /* ===== disclaimer (collapsible dropdown) =====
        高度严格匹配标准按钮 (.action-btn / .get-url-btn 的 min-height: 40px) */
     .disclaimer {
@@ -2203,6 +2303,40 @@
       本工具（以下简称"本工具"）仅用于个人学习、技术研究与学术交流目的，严禁用于任何商业用途或任何违反法律法规及平台规则的用途。<br />使用者应严格遵守中华人民共和国相关法律法规（包括但不限于《中华人民共和国著作权法》《网络安全法》《数据安全法》《个人信息保护法》等）以及哔哩哔哩（B
       站）平台的服务协议与社区规范，并确保使用行为不侵犯任何第三方合法权益（包括但不限于著作权、肖像权、隐私权、商业秘密等）。<br />使用者因使用本工具所产生的一切行为及由此产生的全部法律责任，均由使用者本人独立承担，与本工具开发者无任何关联。<br />本工具开发者不对本工具的可用性、准确性、完整性作任何明示或暗示的担保，亦不对因使用或无法使用本工具所导致的任何直接或间接损失（包括但不限于数据丢失、利润损失、业务中断）承担责任。<br />下载、安装或使用本工具即视为使用者已阅读、理解并同意本声明全部内容。如不同意，请立即删除本工具并停止使用。
     </p>
+  </div>
+  <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="操作模式切换">
+    <button class="mode-tab active" id="modeTabCustom" type="button" role="tab" aria-selected="true" data-mode="custom"
+      title="手动逐步操作：自行点击获取视频、获取字幕、转写、发送等按钮">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path
+          d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+        </path>
+      </svg>
+      <span class="mode-tab-text">自定义模式</span>
+    </button>
+    <button class="mode-tab" id="modeTabDirect" type="button" role="tab" aria-selected="false" data-mode="direct"
+      title="一键直达：自动获取字幕（无字幕时自动转写），不发送到 SmartDraw">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      <span class="mode-tab-text">直接模式</span>
+      <span class="mode-tab-pipeline-badge">运行中</span>
+    </button>
+    <button class="mode-tab" id="modeTabSend" type="button" role="tab" aria-selected="false" data-mode="send"
+      title="一键发送：自动获取字幕（无字幕时自动转写），并自动发送到 SmartDraw 讲解图集">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+      <span class="mode-tab-text">发送模式</span>
+      <span class="mode-tab-pipeline-badge">运行中</span>
+    </button>
   </div>
   <div class="input-container">
     <div class="input-row">

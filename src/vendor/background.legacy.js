@@ -2267,6 +2267,26 @@ function audioBufferTo16kHzMono(e) {
       });
       return true;
     }
+    if ("closeSidePanel" === e.action) {
+      // 发送模式流水线完成后，由 sidepanel 主动请求关闭侧边栏
+      // chrome.sidePanel.close() 只能在 service worker 中调用
+      // sidepanel 会传入当前 windowId
+      const windowId =
+        typeof e.windowId === "number" ? e.windowId : chrome.windows.WINDOW_ID_CURRENT;
+      try {
+        chrome.sidePanel
+          .close({ windowId })
+          .then(() => i({ success: true }))
+          .catch((err) => {
+            console.warn("关闭侧边栏失败:", err);
+            i({ success: false, error: err?.message || String(err) });
+          });
+      } catch (err) {
+        console.warn("chrome.sidePanel.close 调用异常:", err);
+        i({ success: false, error: err?.message || String(err) });
+      }
+      return true;
+    }
     return false;
   }));
 class WhisperTranscriber {
