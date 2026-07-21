@@ -821,6 +821,21 @@ document.title = __LOCAL_MODE__
     [tabDirect, tabSend].forEach((tab) => {
       if (!tab) return;
       tab.classList.toggle("is-running", running && tab.dataset.mode === currentMode);
+      // 恢复默认 badge 文案
+      const badge = tab.querySelector<HTMLElement>(".mode-tab-pipeline-badge");
+      if (badge) badge.textContent = "运行中";
+    });
+  }
+
+  // 转写进度显示：在 Tab badge 上显示 "转写 i/total"
+  function setTranscribeProgress(current: number, total: number) {
+    [tabDirect, tabSend].forEach((tab) => {
+      if (!tab) return;
+      tab.classList.add("is-running");
+      const badge = tab.querySelector<HTMLElement>(".mode-tab-pipeline-badge");
+      if (badge) {
+        badge.textContent = total > 0 ? `转写 ${current}/${total}` : "转写中";
+      }
     });
   }
 
@@ -862,6 +877,27 @@ document.title = __LOCAL_MODE__
         const disabled = (btn as HTMLButtonElement).disabled;
         if (disabled) wasDisabled = true;
         if (wasDisabled && !disabled) return resolve(true);
+        if (Date.now() - start >= timeoutMs) return resolve(false);
+        setTimeout(check, intervalMs);
+      };
+      setTimeout(check, intervalMs);
+    });
+  }
+
+  // 等待转写完成（比 waitButtonEnabled 更抗主线程阻塞）。
+  // 转写期间 Whisper 推理会长时间占用主线程，导致定时器回调被大幅延迟、
+  // 无法可靠捕捉"按钮 disabled→enabled"的跳变。调用前已确认按钮处于 disabled
+  // (We(!0) 已执行)，因此这里只需等待按钮重新可用：legacy 仅在整批转写结束的
+  // finally 中调用 We(!1)，故按钮一旦恢复即代表转写真正完成。
+  function waitTranscribeDone(
+    btn: HTMLButtonElement,
+    timeoutMs: number,
+    intervalMs = 500
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
+      const start = Date.now();
+      const check = () => {
+        if (!btn.disabled) return resolve(true);
         if (Date.now() - start >= timeoutMs) return resolve(false);
         setTimeout(check, intervalMs);
       };
@@ -1033,6 +1069,7 @@ document.title = __LOCAL_MODE__
         return;
       }
       let stats = getTableStats();
+      let didBatchFetch = false;
       if (stats.pending > 0 || (stats.hasSub === 0 && stats.noSub === 0 && stats.total > 0)) {
         notify(`${modeLabel}：正在自动获取字幕...`, "info");
         batchBtn.click();
@@ -1041,6 +1078,7 @@ document.title = __LOCAL_MODE__
           notify("获取字幕超时，流水线中止", "error");
           return;
         }
+        didBatchFetch = true;
       }
 
       // 步骤 4: 自动转写无字幕(仅本地版)
@@ -1048,18 +1086,93 @@ document.title = __LOCAL_MODE__
       if (stats.noSub > 0 && isLocalMode()) {
         const transcribeBtn = $("transcribeAudioBtn") as HTMLButtonElement | null;
         if (transcribeBtn) {
+          const totalToTranscribe = stats.noSub;
+          const beforeHasSub = stats.hasSub;
+          const progressPopup = $("progressContainer");
+
+          // ---- 4a: 先清理上一步"获取字幕"遗留的隐藏定时器 ----
+          // 根因：legacy 在批量获取字幕完成时执行的是
+          //   P(100,"处理完成!"), setTimeout(N(!1),1500), 按钮立即恢复可用
+          // 按钮"立即恢复"而弹窗"1.5s 后才隐藏"。pipeline 靠按钮状态过快进入转写，
+          // 那个遗留的 setTimeout(N(!1),1500) 会在转写中途触发，把弹窗关掉；而转写的
+          // Be()/P() 只更新文字与进度环、不会重新加 show → 弹窗从此隐身。
+          // 之前用 setInterval 守护：在 Whisper 推理长时间占用主线程时无法及时执行，
+          // 表现为"弹窗过一会才出现"，且和 legacy 的收尾 hide 互相打架 → 停在 100%。
+          //
+          // 正确做法：此刻(步骤3、步骤4之间)主线程空闲，先等遗留定时器把弹窗关掉，
+          // 再启动转写。转写自身的 N(!0) 会重新弹出弹窗，且此时已无任何待触发的隐藏
+          // 定时器，弹窗即可在整个转写过程中稳定常驻。
+          if (didBatchFetch && progressPopup) {
+            const waitStart = Date.now();
+            while (
+              progressPopup.classList.contains("show") &&
+              Date.now() - waitStart < 2500
+            ) {
+              await sleep(100);
+            }
+          }
+
+          // ---- 4b: 启动转写 ----
           notify(
-            `${modeLabel}：检测到 ${stats.noSub} 个无字幕视频，开始自动转写...`,
+            `${modeLabel}：检测到 ${totalToTranscribe} 个无字幕视频，开始自动转写...`,
             "info"
           );
-          transcribeBtn.click();
+          setTranscribeProgress(0, totalToTranscribe);
+          transcribeBtn.click(); // 内部 N(!0) 重新弹出进度弹窗（此时已无遗留隐藏定时器）
           // 自动确认转写对话框
           await autoConfirmTranscribeDialog();
           // 等待 200ms 确保 We(!0) 已执行（按钮已禁用）
           await sleep(200);
-          const ok = await waitButtonEnabled(transcribeBtn, 1800000);
+
+          // ---- 4c: 兜底守护 ----
+          // 正常路径下 4a 已消除竞态，弹窗会自然常驻；此处仅作极端情况兜底。
+          // 注意：转写结束由 4d 主动收尾，守护会在推理结束、主线程恢复后停止，
+          // 不会与收尾 hide 抢夺（收尾在 clearInterval 之后执行）。
+          const popupGuard = setInterval(() => {
+            if (progressPopup && !progressPopup.classList.contains("show")) {
+              progressPopup.classList.add("show");
+            }
+          }, 300);
+          // 启动进度监控：每秒检查表格状态，更新 Tab badge 上的转写进度
+          let lastProgress = -1;
+          const progressMonitor = setInterval(() => {
+            const cur = getTableStats();
+            // 已处理 = 转写前无字幕数 - 当前无字幕数 - 当前转写中数
+            // (noSub 减少 = 视频被处理了；transcribing 表示正在处理还没完成)
+            const processed =
+              totalToTranscribe - cur.noSub - cur.transcribing;
+            const current = Math.max(0, processed);
+            if (current !== lastProgress) {
+              lastProgress = current;
+              setTranscribeProgress(current, totalToTranscribe);
+              console.log(
+                `[ModeTabs] 转写进度: ${current}/${totalToTranscribe} (hasSub=${cur.hasSub}, noSub=${cur.noSub}, transcribing=${cur.transcribing})`
+              );
+            }
+          }, 1000);
+          // 用抗主线程阻塞的等待器：转写期间 Whisper 推理占用主线程，
+          // waitButtonEnabled 依赖先观测到 disabled 再观测 enabled，阻塞下易漏判；
+          // 此处调用前按钮已确认 disabled，只需等它恢复即代表整批转写结束。
+          const ok = await waitTranscribeDone(transcribeBtn, 1800000);
+          clearInterval(progressMonitor);
+          clearInterval(popupGuard);
+
+          // ---- 4d: 主动收尾隐藏弹窗（不依赖 legacy 的 2s 定时器）----
+          // 停止守护后延迟一小会隐藏，让用户看清"100% 完成"，随后关闭弹窗。
+          setTimeout(() => {
+            if (progressPopup) progressPopup.classList.remove("show");
+          }, 1000);
+          // 转写完成，恢复"运行中"badge
+          setRunning(true);
           if (!ok) {
             notify("转写超时，继续后续步骤", "error");
+          } else {
+            const finalStats = getTableStats();
+            const successCount = finalStats.hasSub - beforeHasSub;
+            notify(
+              `转写完成：成功 ${successCount}/${totalToTranscribe}，继续后续步骤`,
+              "success"
+            );
           }
         }
       } else if (stats.noSub > 0 && !isLocalMode()) {
