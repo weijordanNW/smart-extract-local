@@ -899,7 +899,7 @@ document.addEventListener("DOMContentLoaded", function () {
             : console.warn("视频信息中缺少cid参数，可能无法获取字幕"),
           ((t = o) && t.success) || Ze(),
           Q("成功获取视频信息"),
-          { ...o, page: pageNo || o.page, mid: o?.full_data?.owner?.mid || 0 })
+          { ...o, page: pageNo || 0, mid: o?.full_data?.owner?.mid || 0 })
         : (K("获取视频信息失败"), null);
     } catch (e) {
       return (console.error("获取B站视频信息错误:", e), K("获取视频信息出错，请稍后再试"), null);
@@ -1459,34 +1459,38 @@ document.addEventListener("DOMContentLoaded", function () {
         ) {
           const t = await Ge(e);
           if (t && t.success) {
-            // 多P视频若不带 ?p= 会被识别为单个视频，此时 full_data.pages 有多项。
-            // 自动展开为各分P（每P携带精确 cid/page/duration），避免仅添加一行、
-            // 后续转写时因缺少分P定位信息而盲选第一个 CID 导致转错音频。
             const pages = Array.isArray(t.full_data?.pages)
               ? t.full_data.pages.filter((e) => e && e.cid)
               : [];
-            if (pages.length > 1) {
+            // 由某个分P构造表格行对象（携带精确 cid/page/duration），供后续转写精确定位。
+            const buildPart = (p) => ({
+              id: `${t.bvid}_${p.cid}`,
+              bvid: t.bvid,
+              aid: t.aid,
+              cid: p.cid,
+              title: `${t.title} - P${p.page}【${p.part}】`,
+              author: t.author,
+              publishDate: t.publishDate,
+              tags: t.tags,
+              description: t.description,
+              view_count: t.view_count,
+              like_count: t.like_count,
+              mid: t.mid,
+              duration: p.duration,
+              page: p.page,
+            });
+            // 用户明确指定 ?p=N：只添加该分P（用其精确 cid），不展开整部视频。
+            const wanted =
+              t.page > 0 ? pages.find((p) => Number(p.page) === Number(t.page)) : null;
+            if (wanted) {
+              // Qe 默认 t=!0：自身负责 et() 渲染与"已添加/已在表格"提示。
+              Qe(buildPart(wanted));
+            } else if (pages.length > 1) {
+              // 多P视频若不带 ?p= 会被识别为单个视频，此时 full_data.pages 有多项。
+              // 自动展开为各分P，避免仅添加一行、后续转写时因缺少分P定位信息而盲选第一个 CID。
               let added = 0;
               pages.forEach((p) => {
-                Qe(
-                  {
-                    id: `${t.bvid}_${p.cid}`,
-                    bvid: t.bvid,
-                    aid: t.aid,
-                    cid: p.cid,
-                    title: `${t.title} - P${p.page}【${p.part}】`,
-                    author: t.author,
-                    publishDate: t.publishDate,
-                    tags: t.tags,
-                    description: t.description,
-                    view_count: t.view_count,
-                    like_count: t.like_count,
-                    mid: t.mid,
-                    duration: p.duration,
-                    page: p.page,
-                  },
-                  !1
-                ) && added++;
+                Qe(buildPart(p), !1) && added++;
               });
               added > 0
                 ? (et(), Q(`多P视频已展开，成功添加 ${added} 个分P到表格`))
@@ -2790,15 +2794,7 @@ document.addEventListener("DOMContentLoaded", function () {
             sourceUrl: r,
           });
           a && a.success
-            ? (Q("已发送字幕到 SmartDraw"),
-              setTimeout(async () => {
-                try {
-                  const w = await chrome.windows.getCurrent();
-                  await chrome.runtime.sendMessage({ action: "closeSidePanel", windowId: w.id });
-                } catch (err) {
-                  console.warn("关闭侧边栏失败:", err);
-                }
-              }, 1200))
+            ? Q("已发送字幕到 SmartDraw")
             : K(a && a.message ? a.message : "发送失败");
         } catch (e) {
           (console.error("发送字幕失败:", e),
@@ -2835,15 +2831,7 @@ document.addEventListener("DOMContentLoaded", function () {
           sourceUrl: "",
         });
         a && a.success
-          ? (Q(`已发送 ${withSubs.length} 个视频的字幕到 SmartDraw`),
-            setTimeout(async () => {
-              try {
-                const w = await chrome.windows.getCurrent();
-                await chrome.runtime.sendMessage({ action: "closeSidePanel", windowId: w.id });
-              } catch (err) {
-                console.warn("关闭侧边栏失败:", err);
-              }
-            }, 1200))
+          ? Q(`已发送 ${withSubs.length} 个视频的字幕到 SmartDraw`)
           : K(a && a.message ? a.message : "发送失败");
       } catch (e) {
         (console.error("批量发送字幕失败:", e),

@@ -921,11 +921,12 @@ document.title = __LOCAL_MODE__
     });
   }
 
-  // 转写进度显示：在 Tab badge 上显示 "转写 i/total"
+  // 转写进度显示：仅更新当前模式 Tab badge 上的 "转写 i/total" 文案。
+  // is-running 类的开关由 setRunning 统一负责（流水线开始时已置位），
+  // 这里不再自行 add，避免给非当前模式的 Tab 也加上而 setRunning(false) 只清当前模式 Tab。
   function setTranscribeProgress(current: number, total: number) {
     [tabDirect, tabSend].forEach((tab) => {
-      if (!tab) return;
-      tab.classList.add("is-running");
+      if (!tab || tab.dataset.mode !== currentMode) return;
       const badge = tab.querySelector<HTMLElement>(".mode-tab-pipeline-badge");
       if (badge) {
         badge.textContent = total > 0 ? `转写 ${current}/${total}` : "转写中";
@@ -980,18 +981,63 @@ document.title = __LOCAL_MODE__
 
   // 等待转写完成（比 waitButtonEnabled 更抗主线程阻塞）。
   // 转写期间 Whisper 推理会长时间占用主线程，导致定时器回调被大幅延迟、
-  // 无法可靠捕捉"按钮 disabled→enabled"的跳变。调用前已确认按钮处于 disabled
-  // (We(!0) 已执行)，因此这里只需等待按钮重新可用：legacy 仅在整批转写结束的
-  // finally 中调用 We(!1)，故按钮一旦恢复即代表转写真正完成。
+  // 无法可靠捕捉"按钮 disabled→enabled"的跳变。
+  //
+  // 两阶段等待：
+  //   阶段 1：先等按钮进入 disabled（We(!0) 执行）。此刻推理尚未开始、主线程空闲，
+  //           轮询能可靠观测到 disabled。若在 disabledTimeoutMs 内始终未 disabled，
+  //           说明转写根本没启动（如确认对话框未出现、点击被忽略），返回 false，
+  //           避免"按钮本就可用"被误判为"转写已完成"。
+  //   阶段 2：等按钮重新 enabled——legacy 仅在整批转写结束的 finally 中调用 We(!1)，
+  //           故按钮一旦恢复即代表转写真正完成。
   function waitTranscribeDone(
     btn: HTMLButtonElement,
     timeoutMs: number,
-    intervalMs = 500
+    intervalMs = 500,
+    disabledTimeoutMs = 10000
   ): Promise<boolean> {
+    return new Promise((resolve) => {
+      const disabledDeadline = Date.now() + disabledTimeoutMs;
+      let enableDeadline = 0;
+      // 阶段 1：等待按钮进入 disabled
+      const waitDisabled = () => {
+        if (btn.disabled) {
+          enableDeadline = Date.now() + timeoutMs;
+          return waitEnabled();
+        }
+        if (Date.now() >= disabledDeadline) return resolve(false);
+        setTimeout(waitDisabled, intervalMs);
+      };
+      // 阶段 2：等待按钮恢复 enabled
+      const waitEnabled = () => {
+        if (!btn.disabled) return resolve(true);
+        if (Date.now() >= enableDeadline) return resolve(false);
+        setTimeout(waitEnabled, intervalMs);
+      };
+      setTimeout(waitDisabled, intervalMs);
+    });
+  }
+
+  // 等待发送字幕结果。
+  // legacy 的发送处理器是「手动发送」逻辑，成功时调用 Q("已发送...SmartDraw")
+  // （复用 successToast），失败时调用 K(...)（复用 errorToast）。流水线复用同一批
+  // toast 元素，因此这里通过观测 toast 状态判断真实发送结果，避免固定 sleep 后
+  // 无条件关闭侧边栏——发送失败时若仍关闭会把错误提示一并隐藏，让用户误以为成功。
+  // 注意：流水线自身的「正在自动发送...」info 文案不含"已发送"，故可靠区分。
+  function waitSendResult(timeoutMs: number, intervalMs = 300): Promise<boolean> {
+    const successToast = $("successToast");
+    const errorToast = $("errorToast");
     return new Promise((resolve) => {
       const start = Date.now();
       const check = () => {
-        if (!btn.disabled) return resolve(true);
+        // 失败：errorToast 显示（发送失败 / 没有可发送内容等）
+        if (errorToast?.classList.contains("show")) return resolve(false);
+        // 成功：successToast 显示且文案为 legacy 的发送成功文案
+        if (successToast?.classList.contains("show")) {
+          const txt =
+            successToast.querySelector(".success-toast-message")?.textContent || "";
+          if (txt.includes("已发送")) return resolve(true);
+        }
         if (Date.now() - start >= timeoutMs) return resolve(false);
         setTimeout(check, intervalMs);
       };
@@ -1244,9 +1290,9 @@ document.title = __LOCAL_MODE__
               );
             }
           }, 1000);
-          // 用抗主线程阻塞的等待器：转写期间 Whisper 推理占用主线程，
-          // waitButtonEnabled 依赖先观测到 disabled 再观测 enabled，阻塞下易漏判；
-          // 此处调用前按钮已确认 disabled，只需等它恢复即代表整批转写结束。
+          // 用抗主线程阻塞的两阶段等待器：先确认按钮进入 disabled（转写确实启动），
+          // 再等它恢复 enabled（整批转写结束）。若始终未 disabled，说明转写没启动
+          // （确认对话框未出现等），返回 false，避免"按钮本就可用"被误判为"已完成"。
           const ok = await waitTranscribeDone(transcribeBtn, 1800000);
           clearInterval(progressMonitor);
           clearInterval(popupGuard);
@@ -1259,7 +1305,7 @@ document.title = __LOCAL_MODE__
           // 转写完成，恢复"运行中"badge
           setRunning(true);
           if (!ok) {
-            notify("转写超时，继续后续步骤", "error");
+            notify("转写未正常完成（未启动或超时），继续后续步骤", "error");
           } else {
             const finalStats = getTableStats();
             const successCount = finalStats.hasSub - beforeHasSub;
@@ -1289,10 +1335,19 @@ document.title = __LOCAL_MODE__
           `发送模式：正在自动发送 ${stats.hasSub} 个视频的字幕到 SmartDraw...`,
           "info"
         );
+        // 清掉上一步可能残留的 toast，确保 waitSendResult 只观测本次发送的结果
+        $("successToast")?.classList.remove("show");
+        $("errorToast")?.classList.remove("show");
         sendBtn.click();
-        await sleep(2000);
+        // 等待真实发送结果（成功/失败），不再固定 sleep 后无条件关闭
+        const sent = await waitSendResult(30000);
+        if (!sent) {
+          notify("发送字幕失败，流水线中止（侧边栏保持打开）", "error");
+          return;
+        }
         notify(`${modeLabel} 流水线执行完成，即将关闭侧边栏...`, "success");
-        // 步骤 6: 关闭侧边栏（仅发送模式）
+        await sleep(1200); // 让用户看清成功提示
+        // 步骤 6: 关闭侧边栏（仅发送模式，且仅在发送成功后）
         // chrome.sidePanel.close() 只能在 SW 中调用，需通过消息传递
         try {
           const win = await chrome.windows.getCurrent();

@@ -2271,21 +2271,24 @@ function audioBufferTo16kHzMono(e) {
       // 发送模式流水线完成后，由 sidepanel 主动请求关闭侧边栏
       // chrome.sidePanel.close() 只能在 service worker 中调用
       // sidepanel 会传入当前 windowId
+      //
+      // 注意：必须先同步回复 i(...) 再关闭侧边栏。
+      // 关闭侧边栏会销毁消息发起方（sidepanel），若在 close() 的异步回调里
+      // 才调用 i(...)，通道已随 sidepanel 一起关闭，回复送不达，浏览器会打印：
+      //   "A listener indicated an asynchronous response by returning true,
+      //    but the message channel closed before a response was received"
+      // 因此这里同步回复、不返回 true，关闭动作 fire-and-forget。
       const windowId =
         typeof e.windowId === "number" ? e.windowId : chrome.windows.WINDOW_ID_CURRENT;
+      i({ success: true });
       try {
-        chrome.sidePanel
-          .close({ windowId })
-          .then(() => i({ success: true }))
-          .catch((err) => {
-            console.warn("关闭侧边栏失败:", err);
-            i({ success: false, error: err?.message || String(err) });
-          });
+        chrome.sidePanel.close({ windowId }).catch((err) => {
+          console.warn("关闭侧边栏失败:", err);
+        });
       } catch (err) {
         console.warn("chrome.sidePanel.close 调用异常:", err);
-        i({ success: false, error: err?.message || String(err) });
       }
-      return true;
+      return false;
     }
     return false;
   }));

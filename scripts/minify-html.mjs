@@ -73,10 +73,24 @@ const minifyOptions = {
 let totalOriginal = 0;
 let totalMinified = 0;
 
+// 剥离指向 extension-config chunk 的 <link rel="modulepreload">。
+// crxjs 会为该 chunk 注入预加载,但它实际在另一个执行环境(world)里加载,
+// 预加载资源在 sidepanel world 里用不上,浏览器会打印:
+//   "A preload for '...extension-config-*.js' is found, but is not used
+//    because it is a cross-world extension resource mismatch."
+// 以及 "preloaded using link preload but not used..." 的警告。
+// 移除这行预加载即可消除警告,不影响功能(chunk 仍按需在各自 world 加载)。
+function stripCrossWorldPreload(html) {
+  return html.replace(
+    /<link\b[^>]*\brel=["']?modulepreload["']?[^>]*\bhref=["'][^"']*extension-config[^"']*["'][^>]*>\s*/gi,
+    ""
+  );
+}
+
 for (const file of htmlFiles) {
   const original = await readFile(file, "utf8");
   const originalSize = Buffer.byteLength(original);
-  const minified = await minify(original, minifyOptions);
+  const minified = await minify(stripCrossWorldPreload(original), minifyOptions);
   const minifiedSize = Buffer.byteLength(minified);
   await writeFile(file, minified);
   const rel = file.slice(distDir.length + 1).replace(/\\/g, "/");
