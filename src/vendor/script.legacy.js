@@ -2209,8 +2209,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     const e = await decodeAudioInFrontend(i.audioData);
                     if (!e) throw new Error("前端音频解码失败");
                     Be(60, "音频解码完成，开始转写...");
+                    // 内层回调 e 取值 5→95（含模型加载 5~40、转写 50~95），
+                    // 若直接透传会和解码阶段的 50/60 冲突，出现 60→5 的回退。
+                    // 这里把内层进度重映射到解码之后的 60→100 区间：60 + e*0.4，
+                    // 全程严格递增，模型加载/转写都能看到真实进展，不回退也不僵死。
                     const t = await transcribeAudioInFrontend(e, (e, t) => {
-                      Be(e, t || "转写中...");
+                      Be(60 + (Math.max(0, Math.min(100, Number(e) || 0)) * 0.4), t || "转写中...");
                     });
                     ((r.subtitleStatus = "转写字幕"),
                       pe(r, {
