@@ -188,19 +188,22 @@ document.addEventListener("DOMContentLoaded", function () {
   function P(e, t = "获取字幕中...") {
     ((e = Math.max(0, Math.min(100, Math.floor(e)))),
       (W.textContent = `${e}%`),
-      (z.textContent = t));
+      (z.textContent = t),
+      // 暴露原始阶段文案给阶段清单驱动读取（转写时 Be 会把 z 文本改写成"当前第 X/N"，
+      // 但阶段关键字仍需保留，见 index.ts initTranscribeStages）。
+      z && z.setAttribute("data-stage-msg", t));
     const n = document.getElementById("progressCircleValue"),
       o = n.getAttribute("r"),
       s = 2 * Math.PI * o,
       i = s - (e / 100) * s;
     ((n.style.strokeDashoffset = i),
       100 === e
-        ? ((n.style.stroke = "#52C41A"),
-          (W.style.color = "#52C41A"),
-          (t.includes("完成") || t.includes("成功")) && (z.style.color = "#52C41A"))
+        ? ((n.style.stroke = "var(--green)"),
+          (W.style.color = "var(--green)"),
+          (t.includes("完成") || t.includes("成功")) && (z.style.color = "var(--green)"))
         : t.includes("失败") || t.includes("错误")
-          ? ((n.style.stroke = "#FAAD14"), (W.style.color = "#FAAD14"), (z.style.color = "#FAAD14"))
-          : ((n.style.stroke = "#52C41A"), (W.style.color = "#333"), (z.style.color = "#666")));
+          ? ((n.style.stroke = "var(--amber)"), (W.style.color = "var(--amber)"), (z.style.color = "var(--amber)"))
+          : ((n.style.stroke = "var(--accent)"), (W.style.color = "var(--text)"), (z.style.color = "var(--muted)")));
   }
   E ? console.log("批量获取字幕按钮已找到，绑定事件") : console.error("找不到批量获取字幕按钮元素");
   const D = document.getElementById("tableHeaderContainer"),
@@ -602,6 +605,9 @@ document.addEventListener("DOMContentLoaded", function () {
       (n / o) * 100 + (Math.max(0, Math.min(100, Number(e) || 0)) / 100) * (100 / o),
       `当前第 ${n + 1}/${o} 个视频`
     );
+    // 顶部子文案显示"当前第 X/N 个视频"，但阶段清单需要真实阶段文案 t，
+    // 故把原始 t 写回 data-stage-msg 覆盖 P 里写入的计数文案。
+    z && z.setAttribute("data-stage-msg", t);
   }
   function We(e) {
     S &&

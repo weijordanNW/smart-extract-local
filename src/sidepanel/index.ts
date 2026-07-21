@@ -467,7 +467,7 @@ document.title = __LOCAL_MODE__
   }
 })();
 
-// 免责声明折叠：默认收起，用 chrome.storage.local 记忆用户的展开/收起状态。
+// 免责声明折叠：首次使用默认展开，之后用 chrome.storage.local 记忆用户的展开/收起状态。
 (function initDisclaimerToggle() {
   const STORAGE_KEY = "disclaimerCollapsed";
 
@@ -487,14 +487,14 @@ document.title = __LOCAL_MODE__
       }
     }
 
-    // 读取记忆状态，缺省视为收起。
+    // 读取记忆状态；首次使用（无记忆值）默认展开，之后严格沿用用户上次的展开/收起选择。
     try {
       chrome.storage.local.get([STORAGE_KEY], (res) => {
-        const collapsed = res && typeof res[STORAGE_KEY] === "boolean" ? res[STORAGE_KEY] : true;
+        const collapsed = res && typeof res[STORAGE_KEY] === "boolean" ? res[STORAGE_KEY] : false;
         apply(collapsed);
       });
     } catch {
-      apply(true);
+      apply(false);
     }
 
     toggle.addEventListener("click", () => {
@@ -722,6 +722,118 @@ document.title = __LOCAL_MODE__
 })();
 
 // ============================================================================
+// 转写阶段驱动 (进度弹窗内的分阶段清单)
+//
+// 弹窗里有 4 个阶段（下载解码 / 加载模型 / 识别转写 / 完成）。旧版 legacy 在
+// 转写各环节会更新 #progressSubText 的文案（如"在前端解码音频""加载...模型"
+// "转写中"等）。这里不侵入 legacy：用 MutationObserver 监听该文案变化，按关键词
+// 把清单点亮到对应阶段。这样自定义模式手动点转写、直接/发送模式自动转写，
+// 三种入口都能看到一致的阶段进度。
+// ============================================================================
+(function initTranscribeStages() {
+  const containerEl = document.getElementById("progressContainer");
+  const subTextEl = document.getElementById("progressSubText");
+  const stagesRoot = document.getElementById("transcribeStages");
+  const reminder = document.getElementById("transcribeProgressReminder");
+  if (!containerEl || !subTextEl || !stagesRoot) return;
+  // 收窄为非空局部量，便于在下方闭包中安全引用（TS 不会把上面的 guard 带入闭包）。
+  const container: HTMLElement = containerEl;
+  const subText: HTMLElement = subTextEl;
+  const stagesEl: HTMLElement = stagesRoot;
+
+  const stageItems = Array.from(
+    stagesEl.querySelectorAll<HTMLElement>(".transcribe-stage")
+  );
+
+  // 文案关键词 → 阶段序号 (1..4)。返回 0 表示与转写无关（如获取字幕/导出），
+  // 此时隐藏阶段清单，保持弹窗的通用进度形态。
+  function stageOf(text: string): number {
+    const t = text || "";
+    // 阶段4：全部完成。只认最终的批量完成文案，避免被
+    // "音频解码完成，开始转写..."/"模型加载完成，开始转写..." 这类
+    // 含"转写"+"完成"的中间态误判为完成。
+    if (t.includes("批量转写") && t.includes("完成")) return 4;
+    // 阶段3：识别并转写语音。用"开始转写音频"全词，避免匹配到
+    // 解码/模型阶段里带"开始转写..."的过渡文案。
+    if (
+      t.includes("转写中") ||
+      t.includes("开始转写音频") ||
+      t.includes("处理音频特征") ||
+      t.includes("识别")
+    )
+      return 3;
+    // 阶段2：加载 AI 模型
+    if (t.includes("模型")) return 2;
+    // 阶段1：下载并解码音频 / 准备转写
+    if (
+      t.includes("解码") ||
+      t.includes("下载音频") ||
+      t.includes("准备转写") ||
+      t.includes("音频")
+    )
+      return 1;
+    return 0;
+  }
+
+  // 判断是否处于"转写语境"：只要文案里出现转写相关词，即认为在转写流程中。
+  function isTranscribeContext(text: string): boolean {
+    const t = text || "";
+    return (
+      t.includes("转写") ||
+      t.includes("解码") ||
+      t.includes("模型") ||
+      t.includes("音频")
+    );
+  }
+
+  function applyStage(stage: number) {
+    stageItems.forEach((li) => {
+      const n = Number(li.dataset.stage || 0);
+      li.classList.remove("active", "done");
+      if (n < stage) li.classList.add("done");
+      else if (n === stage) {
+        // 第4阶段(完成)直接标记为 done，其余当前阶段为 active
+        li.classList.add(stage === 4 ? "done" : "active");
+      }
+    });
+  }
+
+  function update() {
+    // 优先读原始阶段文案 data-stage-msg：转写时 Be 会把可见文本改成"当前第 X/N 个
+    // 视频"，阶段关键字只保留在该属性里（见 script.legacy.js P/Be）。
+    const text =
+      subText.getAttribute("data-stage-msg") || subText.textContent || "";
+    const stage = stageOf(text);
+    if (stage > 0 && isTranscribeContext(text)) {
+      stagesEl.classList.add("show");
+      reminder?.classList.add("show");
+      applyStage(stage);
+    } else {
+      stagesEl.classList.remove("show");
+    }
+  }
+
+  // 监听 #progressSubText 的文本与 data-stage-msg 属性变化
+  const obs = new MutationObserver(update);
+  obs.observe(subText, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["data-stage-msg"],
+  });
+
+  // 弹窗关闭时清理阶段状态，避免下次复用弹窗时残留
+  const containerObs = new MutationObserver(() => {
+    if (!container.classList.contains("show")) {
+      stagesEl.classList.remove("show");
+      stageItems.forEach((li) => li.classList.remove("active", "done"));
+    }
+  });
+  containerObs.observe(container, { attributes: true, attributeFilter: ["class"] });
+})();
+
+// ============================================================================
 // 操作模式选项卡 (自定义模式 / 直接模式 / 发送模式)
 //
 // - 自定义模式 (默认): 保持现有手动操作流程不变
@@ -787,32 +899,14 @@ document.title = __LOCAL_MODE__
     saveMode(mode);
     console.log(`[ModeTabs] 当前模式: ${mode} (之前: ${previousMode})`);
 
-    // 切换到 direct/send 模式时，若表格已有视频，自动启动流水线
-    // 这样用户切换模式后无需再点"获取视频"即可看到自动化效果
-    const autoStart = opts?.autoStart !== false;
-    if (
-      autoStart &&
-      (mode === "direct" || mode === "send") &&
-      previousMode !== mode &&
-      !pipelineRunning
-    ) {
-      const stats = getTableStats();
-      if (stats.total > 0) {
-        const label = mode === "send" ? "发送模式" : "直接模式";
-        console.log(
-          `[ModeTabs] 切换到${label}，检测到 ${stats.total} 个视频，自动启动流水线`
-        );
-        notify(`${label}：检测到已有视频，自动启动流水线...`, "info");
-        // 延迟 500ms 让用户看到 Tab 切换的视觉反馈
-        setTimeout(() => {
-          if (currentMode === mode && !pipelineRunning) {
-            runPipeline(mode);
-          }
-        }, 500);
-      } else {
-        const label = mode === "send" ? "发送模式" : "直接模式";
-        notify(`${label}：请点击"获取视频"按钮，将自动执行后续步骤`, "info");
-      }
+    // 注意：在插件页面切换模式本身不执行任何流水线，只记忆选择。
+    // 对应模式的流水线只在"下次于视频页面点击插件打开侧边栏"时自动执行
+    // （见文件末尾 loadMode().then(...) 的初始化逻辑）。
+    // 这里仅在切到 direct/send 时给一句提示，说明后续如何触发。
+    const isSwitch = opts?.autoStart !== false && previousMode !== mode;
+    if (isSwitch && (mode === "direct" || mode === "send")) {
+      const label = mode === "send" ? "发送模式" : "直接模式";
+      notify(`已切换到${label}：下次在视频页面点击插件时将自动执行`, "info");
     }
   }
 
