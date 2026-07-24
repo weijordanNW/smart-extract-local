@@ -3212,6 +3212,38 @@
           </div>
         </div>
       </div>
+      <!-- 转写质量设置：仅本地版（含 whisper 转写）显示，由 index.ts 按门禁放开 -->
+      <div id="transcribeQualitySettings" style="display: none; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border)">
+        <div style="font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 12px">转写质量</div>
+        <div style="display: flex; align-items: flex-start; gap: 12px; margin-top: 12px">
+          <div style="flex: 1; min-width: 0">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span style="font-size: 14px; color: var(--text); font-weight: 500">抗重复优化</span><span
+                class="status-help-icon"
+                data-tooltip="抑制口音/含糊发音时常见的“同一句反复输出”幻觉。几乎不影响速度，建议保持开启。"
+                style="display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; border-radius: 50%; background-color: var(--amber); color: #fff; font-size: 9px; font-weight: bold; cursor: pointer; flex-shrink: 0">!</span>
+            </div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px">减少重复/复读，几乎不影响速度</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="antiRepeatToggle" /><span class="switch-slider"></span>
+          </label>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: 12px; margin-top: 16px">
+          <div style="flex: 1; min-width: 0">
+            <div style="display: flex; align-items: center; gap: 6px">
+              <span style="font-size: 14px; color: var(--text); font-weight: 500">准确率优先</span><span
+                class="status-help-icon"
+                data-tooltip="启用 beam search（束搜索），对口音、不标准发音的识别提升明显，但转写速度会慢 2-4 倍。默认关闭。"
+                style="display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; border-radius: 50%; background-color: var(--amber); color: #fff; font-size: 9px; font-weight: bold; cursor: pointer; flex-shrink: 0">!</span>
+            </div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px">口音识别更准，但速度慢 2-4 倍</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="accuracyFirstToggle" /><span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
     </div>
   </div>
   <div id="uploadModePanel" class="upload-mode-panel" style="display: none;">

@@ -91,13 +91,28 @@ function getWhisperDecoderStartTokenId() {
   );
 }
 function buildWhisperGenerateOptions(e) {
-  return {
+  // 转写质量设置（由 sidepanel/index.ts 维护到 window.__SmartExtractTranscribeQuality）：
+  //   antiRepeat   抗重复优化——抑制口音/含糊发音下的"复读"幻觉，几乎不影响速度，默认开
+  //   accuracyFirst 准确率优先——启用 beam search，口音识别更准但慢 2-4 倍，默认关
+  // 说明：本项目打包的 transformers.js v3.4.1 未内置 Whisper 的 temperature fallback
+  // （无 compression_ratio_threshold / logprob_threshold 逻辑），故不走温度回退方案；
+  // 这里只用该版本确实支持且可靠的 no_repeat_ngram_size / repetition_penalty / num_beams。
+  const q =
+    (typeof window !== "undefined" && window.__SmartExtractTranscribeQuality) || {};
+  // antiRepeat 默认开（undefined 视为 true），accuracyFirst 默认关。
+  const antiRepeat = q.antiRepeat !== !1;
+  const accuracyFirst = q.accuracyFirst === !0;
+  const o = {
     max_new_tokens: 448,
     task: "transcribe",
     return_timestamps: !0,
-    num_beams: 1,
+    num_beams: accuracyFirst ? 5 : 1,
     do_sample: !1,
   };
+  if (antiRepeat) {
+    ((o.no_repeat_ngram_size = 3), (o.repetition_penalty = 1.2));
+  }
+  return o;
 }
 document.addEventListener("DOMContentLoaded", function () {
   console.log("DOM加载完成，初始化脚本...");

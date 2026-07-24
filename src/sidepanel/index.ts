@@ -2040,3 +2040,94 @@ document.title = __LOCAL_MODE__
   refreshEmptyHint();
   console.log("[UploadMode] 本地上传转写模式已初始化");
 })();
+
+// ============================================================================
+// 转写质量设置 (initTranscribeQualitySettings)
+//
+// 两个开关，持久化到 chrome.storage.local，并同步到
+//   window.__SmartExtractTranscribeQuality
+// 供 script.legacy.js 的 buildWhisperGenerateOptions() 在每次转写时同步读取。
+// B站抓取流程（转写无字幕）与上传模式共用同一套设置。
+//
+//   antiRepeat    抗重复优化：no_repeat_ngram_size + repetition_penalty，
+//                 抑制口音/含糊发音下的"复读"幻觉，几乎不影响速度。默认开。
+//   accuracyFirst 准确率优先：beam search（num_beams=5），口音识别更准，
+//                 但转写慢 2-4 倍。默认关。
+//
+// 设置项 UI 仅本地版显示（含 whisper 转写）；商店版无转写链路，隐藏该区块。
+// ============================================================================
+(function initTranscribeQualitySettings() {
+  // 商店版不含转写链路：整块编译期剔除（DCE）。区块 HTML 默认 display:none，保持隐藏。
+  if (!__LOCAL_MODE__) return;
+
+  const STORAGE_KEY = "smartextract_transcribe_quality";
+  const DEFAULTS = { antiRepeat: true, accuracyFirst: false };
+
+  const $ = (id: string): HTMLElement | null => document.getElementById(id);
+
+  // 立即用默认值初始化全局，确保 buildWhisperGenerateOptions 在 storage 异步
+  // 回读完成前也能拿到合理默认（antiRepeat 开、accuracyFirst 关）。
+  const w = window as unknown as {
+    __SmartExtractTranscribeQuality?: { antiRepeat: boolean; accuracyFirst: boolean };
+  };
+  w.__SmartExtractTranscribeQuality = { ...DEFAULTS };
+
+  // ---- 运行时门禁：即便是本地构建，也要确认转写入口可见（与 isLocalMode 一致）----
+  function localTranscribeAvailable(): boolean {
+    const btn = $("transcribeAudioBtn");
+    if (!btn) return false;
+    const style = window.getComputedStyle(btn);
+    return style.display !== "none" && btn.getAttribute("aria-hidden") !== "true";
+  }
+
+  const section = $("transcribeQualitySettings");
+  const antiRepeatToggle = $("antiRepeatToggle") as HTMLInputElement | null;
+  const accuracyFirstToggle = $("accuracyFirstToggle") as HTMLInputElement | null;
+
+  if (!localTranscribeAvailable()) {
+    // 转写入口不可见：隐藏区块并 return（全局已是默认值，转写链路本身不会触达）。
+    if (section) section.style.display = "none";
+    return;
+  }
+  if (!section || !antiRepeatToggle || !accuracyFirstToggle) {
+    console.warn("[TranscribeQuality] 找不到设置元素，模块未初始化");
+    return;
+  }
+  section.style.display = "block";
+
+  function persist() {
+    const quality = {
+      antiRepeat: !!antiRepeatToggle!.checked,
+      accuracyFirst: !!accuracyFirstToggle!.checked,
+    };
+    w.__SmartExtractTranscribeQuality = quality;
+    try {
+      chrome.storage.local.set({ [STORAGE_KEY]: quality });
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // 读取持久化设置并回填 UI + 全局。
+  try {
+    chrome.storage.local.get([STORAGE_KEY], (res) => {
+      const saved = res?.[STORAGE_KEY];
+      const quality = {
+        antiRepeat: typeof saved?.antiRepeat === "boolean" ? saved.antiRepeat : DEFAULTS.antiRepeat,
+        accuracyFirst:
+          typeof saved?.accuracyFirst === "boolean" ? saved.accuracyFirst : DEFAULTS.accuracyFirst,
+      };
+      antiRepeatToggle.checked = quality.antiRepeat;
+      accuracyFirstToggle.checked = quality.accuracyFirst;
+      w.__SmartExtractTranscribeQuality = quality;
+    });
+  } catch {
+    antiRepeatToggle.checked = DEFAULTS.antiRepeat;
+    accuracyFirstToggle.checked = DEFAULTS.accuracyFirst;
+  }
+
+  antiRepeatToggle.addEventListener("change", persist);
+  accuracyFirstToggle.addEventListener("change", persist);
+
+  console.log("[TranscribeQuality] 转写质量设置已初始化");
+})();
