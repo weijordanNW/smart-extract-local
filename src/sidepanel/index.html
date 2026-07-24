@@ -261,6 +261,275 @@
       }
     }
 
+    /* ===== 本地上传转写模式面板 ===== */
+    .upload-mode-panel {
+      width: 95%;
+      margin: 0 auto 16px;
+      box-sizing: border-box;
+    }
+
+    .upload-panel-header {
+      margin-bottom: 12px;
+    }
+
+    .upload-panel-header h3 {
+      display: flex;
+      align-items: center;
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .upload-panel-desc {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .upload-drop-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 28px 16px;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      color: var(--muted);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--dur-2) var(--ease),
+        background var(--dur-2) var(--ease),
+        color var(--dur-2) var(--ease);
+    }
+
+    .upload-drop-zone:hover,
+    .upload-drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .upload-drop-zone:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(114, 46, 209, .16);
+    }
+
+    .upload-drop-icon {
+      width: 34px;
+      height: 34px;
+      stroke: currentColor;
+      flex-shrink: 0;
+    }
+
+    .upload-drop-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .upload-drop-hint {
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .upload-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .upload-queue-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .upload-queue-list:empty {
+      display: none;
+    }
+
+    .upload-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upload-item {
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .upload-item-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upload-item-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .upload-item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .upload-item-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--r-full);
+      white-space: nowrap;
+    }
+
+    .upload-item-status.pending {
+      background: var(--surface-muted);
+      color: var(--muted);
+    }
+
+    .upload-item-status.running {
+      background: rgba(124, 58, 237, .12);
+      color: var(--violet);
+    }
+
+    .upload-item-status.done {
+      background: rgba(16, 185, 129, .14);
+      color: var(--green);
+    }
+
+    .upload-item-status.error {
+      background: rgba(244, 63, 94, .14);
+      color: var(--rose);
+    }
+
+    .upload-item-progress {
+      margin-top: 8px;
+      height: 6px;
+      border-radius: var(--r-full);
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .upload-item-progress-bar {
+      height: 100%;
+      width: 0;
+      border-radius: var(--r-full);
+      background: var(--accent-grad);
+      transition: width var(--dur-2) var(--ease);
+    }
+
+    .upload-item-remove {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px;
+      border-radius: var(--r-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .upload-item-remove:hover {
+      color: var(--rose);
+      background: var(--surface-muted);
+    }
+
+    .upload-item-remove svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .upload-result-lang {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(114, 46, 209, .1);
+      padding: 2px 8px;
+      border-radius: var(--r-full);
+      white-space: nowrap;
+    }
+
+    .upload-result-text {
+      margin-top: 8px;
+      max-height: 160px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--surface-muted);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+
+    .upload-result-text.show {
+      display: block;
+    }
+
+    .upload-result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .upload-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background var(--dur-2) var(--ease),
+        border-color var(--dur-2) var(--ease);
+    }
+
+    .upload-mini-btn:hover {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+
+    .upload-mini-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .upload-empty-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px 0;
+    }
+
     /* ===== disclaimer (collapsible dropdown) =====
        高度严格匹配标准按钮 (.action-btn / .get-url-btn 的 min-height: 40px) */
     .disclaimer {
@@ -2410,6 +2679,16 @@
       <span class="mode-tab-text">发送模式</span>
       <span class="mode-tab-pipeline-badge">运行中</span>
     </button>
+    <button class="mode-tab" id="modeTabUpload" type="button" role="tab" aria-selected="false" data-mode="upload"
+      title="本地上传：从本地选择视频或音频文件，直接转写生成字幕（仅本地版）" style="display: none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      <span class="mode-tab-text">上传模式</span>
+    </button>
   </div>
   <div class="input-container">
     <div class="input-row">
@@ -2934,6 +3213,62 @@
         </div>
       </div>
     </div>
+  </div>
+  <div id="uploadModePanel" class="upload-mode-panel" style="display: none;">
+    <div class="upload-panel-header">
+      <h3>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          style="vertical-align: middle; margin-right: 6px;">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        本地上传转写
+      </h3>
+      <p class="upload-panel-desc">从本地选择视频或音频文件，使用本地 AI 模型转写为字幕。文件不会上传到任何服务器，全程在本地完成。</p>
+    </div>
+
+    <div id="uploadDropZone" class="upload-drop-zone" tabindex="0" role="button"
+      aria-label="点击选择或拖拽文件到此处">
+      <svg class="upload-drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      <div class="upload-drop-title">点击选择文件，或拖拽到此处</div>
+      <div class="upload-drop-hint">支持常见视频 / 音频格式（mp4、mkv、mp3、m4a、wav 等），可多选</div>
+      <input type="file" id="uploadFileInput" accept="video/*,audio/*" multiple hidden />
+    </div>
+
+    <div class="upload-actions">
+      <button id="uploadStartBtn" class="action-btn primary-btn" type="button" disabled>
+        <svg viewBox="0 0 24 24">
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z" />
+        </svg>
+        开始转写
+      </button>
+      <button id="uploadSendAllBtn" class="action-btn secondary-btn" type="button"
+        style="background: linear-gradient(120deg,var(--cyan),var(--cyan-2)); color: #fff; display: none;"
+        title="发送所有已转写字幕到 SmartDraw 讲解图集">
+        <svg viewBox="0 0 24 24">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+        </svg>
+        全部发送
+      </button>
+      <button id="uploadClearBtn" class="action-btn secondary-btn" type="button"
+        style="background: linear-gradient(120deg,#e36a64,var(--rose)); color: #fff;">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+        </svg>
+        清空
+      </button>
+    </div>
+
+    <div id="uploadQueueList" class="upload-queue-list"></div>
+
+    <div id="uploadEmptyHint" class="upload-empty-hint">尚未添加文件。选择本地视频或音频文件后，点击「开始转写」生成字幕。</div>
   </div>
   <div id="progressContainer" class="progress-container">
     <div class="progress-circle">

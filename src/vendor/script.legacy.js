@@ -4485,3 +4485,17 @@ function computeTextSimilarity(e, t) {
   for (const e in s) i[e] && (r += Math.min(s[e], i[e]));
   return r / Math.max(n.length, o.length);
 }
+// ============================================================================
+// 对外暴露转写链路（供 sidepanel/index.ts 的「上传模式」复用）
+//
+// decodeAudioInFrontend / transcribeAudioInFrontend 都是模块级函数，默认不在
+// window 上。这里以与 window.formatReadableChunksForTxt 相同的方式挂载，使
+// index.ts 无需重写已验证的「解码 + 分块 + 多语言 Whisper」链路，直接对本地
+// 上传的视频/音频文件执行同一套转写流程。
+//
+// 仅本地版加载 script.legacy.js 的转写相关代码路径；商店版即便加载，调用方
+// (index.ts) 也会先做 __LOCAL_MODE__ / enableAudioTranscription 门禁，不会触达。
+// ============================================================================
+((typeof window !== "undefined") &&
+  ((window.SmartExtractDecodeAudio = decodeAudioInFrontend),
+    (window.SmartExtractTranscribeAudio = transcribeAudioInFrontend)));

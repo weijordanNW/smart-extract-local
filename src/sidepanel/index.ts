@@ -844,7 +844,7 @@ document.title = __LOCAL_MODE__
 // 方式串联现有按钮功能，实现一键自动化。
 // ============================================================================
 (function initModeTabs() {
-  type Mode = "custom" | "direct" | "send";
+  type Mode = "custom" | "direct" | "send" | "upload";
   const STORAGE_KEY = "smartextract_operation_mode";
   const DEFAULT_MODE: Mode = "custom";
 
@@ -854,9 +854,43 @@ document.title = __LOCAL_MODE__
   const tabCustom = $("modeTabCustom");
   const tabDirect = $("modeTabDirect");
   const tabSend = $("modeTabSend");
+  // 上传模式 Tab 仅在本地版存在（HTML 中默认 display:none，下方按本地版门禁放开）。
+  const tabUpload = $("modeTabUpload");
   if (!modeTabs || !tabCustom || !tabDirect || !tabSend) {
     console.warn("[ModeTabs] 找不到选项卡元素，模块未初始化");
     return;
+  }
+
+  // 上传模式所有可切换 Tab 的集合（tabUpload 可能不存在——商店版）。
+  const allTabs = [tabCustom, tabDirect, tabSend, tabUpload].filter(
+    (t): t is HTMLElement => !!t
+  );
+
+  // ---- 本地版门禁 ----
+  // 只有本地版（含 whisper 转写、#transcribeAudioBtn 可见）才展示"上传模式"。
+  // 与旧版 isLocalMode() 判断一致：编译常量 + 运行时按钮可见性双保险。
+  function localTranscribeAvailable(): boolean {
+    if (!__LOCAL_MODE__) return false;
+    const btn = $("transcribeAudioBtn");
+    if (!btn) return false;
+    const style = window.getComputedStyle(btn);
+    return style.display !== "none" && btn.getAttribute("aria-hidden") !== "true";
+  }
+  const uploadAvailable = !!tabUpload && localTranscribeAvailable();
+  if (tabUpload) {
+    tabUpload.style.display = uploadAvailable ? "" : "none";
+  }
+
+  // ---- 视图切换：上传模式 vs B站抓取模式 ----
+  // 上传模式隐藏 Cookie/地址输入区与视频表格，显示上传面板；其它模式反向恢复。
+  const inputContainer = document.querySelector<HTMLElement>(".input-container");
+  const videoTableContainer = $("videoTableContainer");
+  const uploadPanel = $("uploadModePanel");
+  function applyModeView(mode: Mode) {
+    const isUpload = mode === "upload";
+    if (inputContainer) inputContainer.style.display = isUpload ? "none" : "";
+    if (videoTableContainer) videoTableContainer.style.display = isUpload ? "none" : "";
+    if (uploadPanel) uploadPanel.style.display = isUpload ? "block" : "none";
   }
 
   let currentMode: Mode = DEFAULT_MODE;
@@ -870,7 +904,10 @@ document.title = __LOCAL_MODE__
       try {
         chrome.storage.local.get([STORAGE_KEY], (res) => {
           const m = res?.[STORAGE_KEY];
-          resolve(m === "direct" || m === "send" ? m : DEFAULT_MODE);
+          if (m === "direct" || m === "send") return resolve(m);
+          // 上传模式仅在本地版可用；商店版忽略该记忆值，回退默认模式。
+          if (m === "upload") return resolve(uploadAvailable ? "upload" : DEFAULT_MODE);
+          resolve(DEFAULT_MODE);
         });
       } catch {
         resolve(DEFAULT_MODE);
@@ -890,12 +927,13 @@ document.title = __LOCAL_MODE__
   function applyMode(mode: Mode, opts?: { autoStart?: boolean }) {
     const previousMode = currentMode;
     currentMode = mode;
-    [tabCustom, tabDirect, tabSend].forEach((tab) => {
-      if (!tab) return;
+    allTabs.forEach((tab) => {
       const isActive = tab.dataset.mode === mode;
       tab.classList.toggle("active", isActive);
       tab.setAttribute("aria-selected", isActive ? "true" : "false");
     });
+    // 切换 B站抓取视图 / 上传面板视图
+    applyModeView(mode);
     saveMode(mode);
     console.log(`[ModeTabs] 当前模式: ${mode} (之前: ${previousMode})`);
 
@@ -1380,8 +1418,8 @@ document.title = __LOCAL_MODE__
   }
 
   // ---- 事件绑定 ----
-  // 选项卡点击切换
-  [tabCustom, tabDirect, tabSend].forEach((tab) => {
+  // 选项卡点击切换（含上传模式 Tab，仅本地版存在）
+  allTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const mode = tab.dataset.mode as Mode;
       if (mode && mode !== currentMode) {
@@ -1452,4 +1490,553 @@ document.title = __LOCAL_MODE__
       }, 1000);
     }
   });
+})();
+
+// ============================================================================
+// 本地上传转写模式 (initUploadMode)
+//
+// 仅本地版可用：从本地选择视频/音频文件，复用 script.legacy.js 暴露的
+//   window.SmartExtractDecodeAudio   (= decodeAudioInFrontend)
+//   window.SmartExtractTranscribeAudio (= transcribeAudioInFrontend)
+// 走与"转写无字幕"完全一致的「解码 + 分块 + 多语言 Whisper」链路，把本地文件
+// 转写为字幕。文件全程在本地处理，不上传任何服务器。
+//
+// 队列串行处理：逐个文件解码→转写；单个失败不影响其余项。转写进度复用
+// #progressContainer 弹窗（阶段清单由 initTranscribeStages 的 observer 自动点亮）。
+// 结果支持：展开查看、复制、导出 SRT/TXT、发送到 SmartDraw、全部导出/发送。
+// ============================================================================
+(function initUploadMode() {
+  // 商店版不含转写链路，直接跳过（Tab 本身也已 display:none）。
+  if (!__LOCAL_MODE__) return;
+
+  const $ = (id: string): HTMLElement | null => document.getElementById(id);
+
+  const panel = $("uploadModePanel");
+  const dropZone = $("uploadDropZone");
+  const fileInput = $("uploadFileInput") as HTMLInputElement | null;
+  const startBtn = $("uploadStartBtn") as HTMLButtonElement | null;
+  const clearBtn = $("uploadClearBtn") as HTMLButtonElement | null;
+  const sendAllBtn = $("uploadSendAllBtn") as HTMLButtonElement | null;
+  const queueList = $("uploadQueueList");
+  const emptyHint = $("uploadEmptyHint");
+  if (!panel || !dropZone || !fileInput || !startBtn || !clearBtn || !queueList) {
+    console.warn("[UploadMode] 找不到上传面板元素，模块未初始化");
+    return;
+  }
+
+  // 转写链路（由 script.legacy.js 挂到 window）。类型宽松处理。
+  type TranscribeProgressCb = (progress: number, message?: string) => void;
+  interface TranscribeResult {
+    text: string;
+    chunks: Array<{ text: string; timestamp: [number, number] }>;
+    srtContent: string;
+    language: string;
+    languageName: string;
+  }
+  const w = window as unknown as {
+    SmartExtractDecodeAudio?: (bytes: Uint8Array | number[] | ArrayBuffer) => Promise<AudioBuffer>;
+    SmartExtractTranscribeAudio?: (
+      buffer: AudioBuffer,
+      cb?: TranscribeProgressCb
+    ) => Promise<TranscribeResult>;
+  };
+
+  // ---- 队列数据结构 ----
+  type ItemStatus = "pending" | "running" | "done" | "error";
+  interface QueueItem {
+    id: string;
+    file: File;
+    status: ItemStatus;
+    progress: number; // 0..100
+    error?: string;
+    result?: TranscribeResult;
+    // DOM 引用
+    el: HTMLElement;
+    statusEl: HTMLElement;
+    progressBar: HTMLElement;
+    resultTextEl: HTMLElement;
+    actionsEl: HTMLElement;
+  }
+  const items: QueueItem[] = [];
+  let running = false;
+  let uid = 0;
+
+  // ---- 通知 (复用旧版 toast 元素) ----
+  function notify(message: string, type: "info" | "success" | "error" = "info") {
+    const isErr = type === "error";
+    const toast = $(isErr ? "errorToast" : "successToast");
+    if (!toast) return;
+    const msgEl = toast.querySelector(
+      isErr ? ".error-toast-message" : ".success-toast-message"
+    );
+    if (msgEl) msgEl.textContent = message;
+    toast.classList.add("show");
+    const closeBtn = toast.querySelector(
+      isErr ? ".error-toast-close" : ".success-toast-close"
+    );
+    const hide = () => {
+      toast.classList.remove("show");
+      closeBtn?.removeEventListener("click", hide);
+    };
+    closeBtn?.addEventListener("click", hide);
+    setTimeout(hide, 3000);
+  }
+
+  // ---- 进度弹窗（直接操作 #progressContainer，不侵入 legacy 的闭包私有函数）----
+  // 与 legacy 的 P() 等价：更新百分比文本、进度环、副文案（含 data-stage-msg，
+  // 供 initTranscribeStages 的 observer 点亮阶段清单）。
+  const progressContainer = $("progressContainer");
+  const progressText = $("progressText");
+  const progressSubText = $("progressSubText");
+  const progressCircle = $("progressCircleValue");
+  function showProgressPopup(show: boolean) {
+    if (!progressContainer) return;
+    progressContainer.classList.toggle("show", show);
+  }
+  function setPopupProgress(progress: number, message: string) {
+    const p = Math.max(0, Math.min(100, Math.floor(progress)));
+    if (progressText) progressText.textContent = `${p}%`;
+    if (progressSubText) {
+      progressSubText.textContent = message;
+      progressSubText.setAttribute("data-stage-msg", message);
+    }
+    if (progressCircle) {
+      const r = Number(progressCircle.getAttribute("r") || 50);
+      const c = 2 * Math.PI * r;
+      (progressCircle as unknown as SVGElement).style.strokeDashoffset = String(
+        c - (p / 100) * c
+      );
+      const stroke =
+        p >= 100
+          ? "var(--green)"
+          : message.includes("失败") || message.includes("错误")
+            ? "var(--amber)"
+            : "var(--accent)";
+      (progressCircle as unknown as SVGElement).style.stroke = stroke;
+      if (progressText) {
+        progressText.style.color =
+          p >= 100 ? "var(--green)" : message.includes("失败") ? "var(--amber)" : "var(--text)";
+      }
+    }
+  }
+
+  // ---- 工具 ----
+  function fmtSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
+  }
+
+  // 去掉扩展名，作为字幕文件名 / SmartDraw 标题
+  function baseName(name: string): string {
+    return name.replace(/\.[^.\\/]+$/, "");
+  }
+
+  // SRT → 纯文本：剔除序号行与时间轴行，仅保留字幕文本，用于发送到 SmartDraw。
+  function srtToPlainText(srt: string): string {
+    if (!srt) return "";
+    const out: string[] = [];
+    for (const raw of srt.split("\n")) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (/^\d+$/.test(line)) continue; // 序号
+      if (line.includes(" --> ") || line.includes(" --\x3e ")) continue; // 时间轴
+      out.push(line);
+    }
+    return out.join("\n");
+  }
+
+  // 触发浏览器下载（与 legacy ct() 同思路：Blob + a.download，SW 环境不可用故用 <a>）。
+  function download(filename: string, content: string, mime: string) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function anyDone(): boolean {
+    return items.some((it) => it.status === "done" && it.result);
+  }
+
+  function refreshEmptyHint() {
+    if (emptyHint) emptyHint.style.display = items.length === 0 ? "block" : "none";
+    startBtn!.disabled = running || items.every((it) => it.status !== "pending");
+    if (sendAllBtn) sendAllBtn.style.display = anyDone() ? "" : "none";
+  }
+
+  // ---- 单个队列行渲染 ----
+  function createItem(file: File): QueueItem {
+    const el = document.createElement("div");
+    el.className = "upload-item";
+
+    const head = document.createElement("div");
+    head.className = "upload-item-head";
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "upload-item-name";
+    nameEl.textContent = file.name;
+    nameEl.title = file.name;
+
+    const metaEl = document.createElement("span");
+    metaEl.className = "upload-item-meta";
+    metaEl.textContent = fmtSize(file.size);
+
+    const statusEl = document.createElement("span");
+    statusEl.className = "upload-item-status pending";
+    statusEl.textContent = "待转写";
+
+    const removeBtn = document.createElement("button");
+    removeBtn.className = "upload-item-remove";
+    removeBtn.type = "button";
+    removeBtn.title = "移除";
+    removeBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+
+    head.appendChild(nameEl);
+    head.appendChild(metaEl);
+    head.appendChild(statusEl);
+    head.appendChild(removeBtn);
+
+    const progressWrap = document.createElement("div");
+    progressWrap.className = "upload-item-progress";
+    const progressBar = document.createElement("div");
+    progressBar.className = "upload-item-progress-bar";
+    progressWrap.appendChild(progressBar);
+
+    const resultTextEl = document.createElement("div");
+    resultTextEl.className = "upload-result-text";
+
+    const actionsEl = document.createElement("div");
+    actionsEl.className = "upload-result-actions";
+
+    el.appendChild(head);
+    el.appendChild(progressWrap);
+    el.appendChild(resultTextEl);
+    el.appendChild(actionsEl);
+
+    const item: QueueItem = {
+      id: `up-${++uid}`,
+      file,
+      status: "pending",
+      progress: 0,
+      el,
+      statusEl,
+      progressBar,
+      resultTextEl,
+      actionsEl,
+    };
+
+    removeBtn.addEventListener("click", () => {
+      if (item.status === "running") return; // 转写中不可移除
+      const idx = items.indexOf(item);
+      if (idx >= 0) items.splice(idx, 1);
+      el.remove();
+      refreshEmptyHint();
+    });
+
+    return item;
+  }
+
+  function setItemStatus(item: QueueItem, status: ItemStatus, label?: string) {
+    item.status = status;
+    item.statusEl.className = `upload-item-status ${status}`;
+    item.statusEl.textContent =
+      label ||
+      { pending: "待转写", running: "转写中", done: "已完成", error: "失败" }[status];
+  }
+
+  function setItemProgress(item: QueueItem, progress: number) {
+    item.progress = Math.max(0, Math.min(100, progress));
+    item.progressBar.style.width = `${item.progress}%`;
+  }
+
+  // 转写完成后渲染结果（语言徽标、展开/收起、复制、导出、发送）。
+  function renderResult(item: QueueItem, result: TranscribeResult) {
+    // 语言徽标加到状态旁
+    const langBadge = document.createElement("span");
+    langBadge.className = "upload-result-lang";
+    langBadge.textContent = result.languageName || "未知";
+    item.statusEl.after(langBadge);
+
+    // 字幕预览
+    item.resultTextEl.textContent = result.srtContent || result.text || "(空)";
+
+    // 操作按钮
+    const mkBtn = (label: string, svgPath: string, onClick: () => void) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "upload-mini-btn";
+      b.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${svgPath}"/></svg><span>${label}</span>`;
+      b.addEventListener("click", onClick);
+      return b;
+    };
+
+    const toggleBtn = mkBtn(
+      "查看字幕",
+      "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+      () => {
+        const shown = item.resultTextEl.classList.toggle("show");
+        toggleBtn.querySelector("span")!.textContent = shown ? "收起字幕" : "查看字幕";
+      }
+    );
+
+    const copyBtn = mkBtn(
+      "复制",
+      "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+      async () => {
+        try {
+          await navigator.clipboard.writeText(result.srtContent || result.text || "");
+          notify("字幕已复制到剪贴板", "success");
+        } catch {
+          notify("复制失败", "error");
+        }
+      }
+    );
+
+    const srtBtn = mkBtn(
+      "导出 SRT",
+      "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+      () => {
+        download(
+          `${baseName(item.file.name)}.srt`,
+          result.srtContent || "",
+          "application/x-subrip;charset=utf-8"
+        );
+      }
+    );
+
+    const txtBtn = mkBtn(
+      "导出 TXT",
+      "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+      () => {
+        download(
+          `${baseName(item.file.name)}.txt`,
+          srtToPlainText(result.srtContent) || result.text || "",
+          "text/plain;charset=utf-8"
+        );
+      }
+    );
+
+    item.actionsEl.appendChild(toggleBtn);
+    item.actionsEl.appendChild(copyBtn);
+    item.actionsEl.appendChild(srtBtn);
+    item.actionsEl.appendChild(txtBtn);
+
+    const sendBtn = mkBtn(
+      "发送到 SmartDraw",
+      "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
+      () => sendOne(item)
+    );
+    item.actionsEl.appendChild(sendBtn);
+  }
+
+  // 发送单个转写结果到 SmartDraw（复用 background 的 sendSubtitlesToSmartDraw）。
+  async function sendOne(item: QueueItem) {
+    if (!item.result) return;
+    const text = srtToPlainText(item.result.srtContent) || item.result.text || "";
+    if (!text.trim()) {
+      notify("该文件没有可发送的字幕内容", "error");
+      return;
+    }
+    try {
+      const resp = await chrome.runtime.sendMessage({
+        action: "sendSubtitlesToSmartDraw",
+        transcriptText: text,
+        sourceTitle: baseName(item.file.name),
+        sourceUrl: "",
+      });
+      resp && resp.success
+        ? notify("已发送字幕到 SmartDraw", "success")
+        : notify(resp && resp.message ? resp.message : "发送失败", "error");
+    } catch (e) {
+      notify("发送失败: " + ((e as Error)?.message || "未知错误"), "error");
+    }
+  }
+
+  // 全部发送：合并所有已完成结果，按文件名分隔（与 legacy 批量发送格式一致）。
+  async function sendAll() {
+    const done = items.filter((it) => it.status === "done" && it.result);
+    if (done.length === 0) {
+      notify("没有可发送的字幕", "error");
+      return;
+    }
+    if (done.length === 1) {
+      await sendOne(done[0]);
+      return;
+    }
+    const parts: string[] = [];
+    for (const it of done) {
+      const text = srtToPlainText(it.result!.srtContent) || it.result!.text || "";
+      if (text.trim()) parts.push(`【${baseName(it.file.name)}】\n${text}`);
+    }
+    if (parts.length === 0) {
+      notify("没有可发送的字幕内容", "error");
+      return;
+    }
+    try {
+      const resp = await chrome.runtime.sendMessage({
+        action: "sendSubtitlesToSmartDraw",
+        transcriptText: parts.join("\n\n"),
+        sourceTitle: `本地上传字幕（${parts.length} 个文件）`,
+        sourceUrl: "",
+      });
+      resp && resp.success
+        ? notify(`已发送 ${parts.length} 个文件的字幕到 SmartDraw`, "success")
+        : notify(resp && resp.message ? resp.message : "发送失败", "error");
+    } catch (e) {
+      notify("发送失败: " + ((e as Error)?.message || "未知错误"), "error");
+    }
+  }
+
+  // ---- 入队 ----
+  function addFiles(files: FileList | File[]) {
+    const arr = Array.from(files).filter((f) => {
+      const okType = /^(video|audio)\//.test(f.type);
+      // 部分容器（mkv/flv 等）浏览器可能给不出 MIME，按扩展名兜底放行。
+      const okExt = /\.(mp4|mkv|webm|mov|avi|flv|ts|m4v|mp3|m4a|wav|flac|aac|ogg|opus|wma)$/i.test(
+        f.name
+      );
+      return okType || okExt;
+    });
+    if (arr.length === 0) {
+      notify("请选择视频或音频文件", "error");
+      return;
+    }
+    for (const file of arr) {
+      const item = createItem(file);
+      items.push(item);
+      queueList!.appendChild(item.el);
+    }
+    refreshEmptyHint();
+  }
+
+  // ---- 串行转写队列 ----
+  async function processQueue() {
+    if (running) return;
+    const pending = items.filter((it) => it.status === "pending");
+    if (pending.length === 0) {
+      notify("没有待转写的文件", "info");
+      return;
+    }
+    if (!w.SmartExtractDecodeAudio || !w.SmartExtractTranscribeAudio) {
+      notify("转写模块未就绪，请重新打开插件后重试", "error");
+      return;
+    }
+
+    running = true;
+    refreshEmptyHint();
+    showProgressPopup(true);
+    setPopupProgress(0, "准备转写本地文件...");
+
+    let ok = 0;
+    let fail = 0;
+    try {
+      for (let i = 0; i < pending.length; i++) {
+        const item = pending[i];
+        const label = `第 ${i + 1}/${pending.length} 个：${item.file.name}`;
+        setItemStatus(item, "running");
+        setItemProgress(item, 0);
+        try {
+          // 1) 读取文件字节
+          setPopupProgress(2, `读取文件... (${label})`);
+          const buf = await item.file.arrayBuffer();
+
+          // 2) 解码音频（视频文件由 AudioContext 解出音轨）
+          setItemProgress(item, 8);
+          setPopupProgress(8, `解码音频... (${label})`);
+          const audioBuffer = await w.SmartExtractDecodeAudio!(new Uint8Array(buf));
+          if (!audioBuffer) throw new Error("音频解码失败（文件可能不含音轨或格式不支持）");
+
+          // 3) 转写：内层进度 0..100 映射到该文件 10..100 区间
+          const result = await w.SmartExtractTranscribeAudio!(audioBuffer, (p, msg) => {
+            const mapped = 10 + Math.max(0, Math.min(100, Number(p) || 0)) * 0.9;
+            setItemProgress(item, mapped);
+            setPopupProgress(mapped, msg ? `${msg} (${label})` : `转写中... (${label})`);
+          });
+
+          setItemProgress(item, 100);
+          setItemStatus(item, "done");
+          item.result = result;
+          renderResult(item, result);
+          ok++;
+        } catch (e) {
+          console.error("[UploadMode] 转写失败:", item.file.name, e);
+          item.error = (e as Error)?.message || "未知错误";
+          setItemStatus(item, "error", `失败`);
+          item.statusEl.title = item.error;
+          fail++;
+        }
+      }
+      setPopupProgress(100, `本地转写完成：成功 ${ok} 个，失败 ${fail} 个`);
+    } catch (e) {
+      console.error("[UploadMode] 队列异常:", e);
+      notify("转写队列异常: " + ((e as Error)?.message || "未知错误"), "error");
+    } finally {
+      running = false;
+      refreshEmptyHint();
+      // 让用户看清 100% 后关闭弹窗
+      setTimeout(() => showProgressPopup(false), 1500);
+      if (fail === 0 && ok > 0) notify(`转写完成：成功 ${ok} 个文件`, "success");
+      else if (ok > 0 || fail > 0) notify(`转写完成：成功 ${ok} 个，失败 ${fail} 个`, ok > 0 ? "info" : "error");
+    }
+  }
+
+  // ---- 事件绑定 ----
+  dropZone.addEventListener("click", () => fileInput.click());
+  dropZone.addEventListener("keydown", (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files && fileInput.files.length) addFiles(fileInput.files);
+    fileInput.value = ""; // 允许再次选择同名文件
+  });
+
+  // 拖拽
+  ["dragenter", "dragover"].forEach((ev) =>
+    dropZone.addEventListener(ev, (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add("dragover");
+    })
+  );
+  ["dragleave", "drop"].forEach((ev) =>
+    dropZone.addEventListener(ev, (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove("dragover");
+    })
+  );
+  dropZone.addEventListener("drop", (e: DragEvent) => {
+    const files = e.dataTransfer?.files;
+    if (files && files.length) addFiles(files);
+  });
+
+  startBtn.addEventListener("click", () => {
+    if (!running) processQueue();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (running) {
+      notify("转写进行中，无法清空", "error");
+      return;
+    }
+    items.length = 0;
+    queueList!.innerHTML = "";
+    refreshEmptyHint();
+  });
+
+  sendAllBtn?.addEventListener("click", () => sendAll());
+
+  // 初始状态
+  refreshEmptyHint();
+  console.log("[UploadMode] 本地上传转写模式已初始化");
 })();
