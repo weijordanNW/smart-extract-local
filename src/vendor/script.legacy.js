@@ -2053,104 +2053,70 @@ document.addEventListener("DOMContentLoaded", function () {
               (n = await (e.length,
                 new Promise((e) => {
                   const t = document.createElement("div");
-                  ((t.style.position = "fixed"),
-                    (t.style.top = "0"),
-                    (t.style.left = "0"),
-                    (t.style.width = "100%"),
-                    (t.style.height = "100%"),
-                    (t.style.backgroundColor = "rgba(0, 0, 0, 0.5)"),
-                    (t.style.display = "flex"),
-                    (t.style.justifyContent = "center"),
-                    (t.style.alignItems = "center"),
-                    (t.style.zIndex = "2000"),
-                    (t.style.backdropFilter = "blur(3px)"));
-                  const n = document.createElement("div");
-                  ((n.style.backgroundColor = "white"),
-                    (n.style.borderRadius = "14px"),
-                    (n.style.padding = "22px"),
-                    (n.style.width = "420px"),
-                    (n.style.maxWidth = "92%"),
-                    (n.style.boxShadow = "0 10px 25px rgba(0, 0, 0, 0.15)"));
-                  const o = document.createElement("h3");
-                  ((o.textContent = "转写提醒"),
-                    (o.style.margin = "0 0 10px 0"),
-                    (o.style.color = "#222"),
-                    (o.style.fontSize = "18px"));
+                  t.className = "transcribe-modal-overlay show";
+                  const svgIcon = (p) => `<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
+                  const modal = document.createElement("div");
+                  modal.className = "transcribe-modal";
+                  modal.setAttribute("role", "dialog");
+                  modal.setAttribute("aria-modal", "true");
+                  modal.innerHTML =
+                    '<div class="transcribe-modal-head">' +
+                    '<span class="transcribe-modal-icon">' +
+                    svgIcon(
+                      "M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"
+                    ) +
+                    "</span>" +
+                    '<span class="transcribe-modal-title">转写前须知</span>' +
+                    "</div>";
                   const s = document.createElement("ol");
-                  ((s.style.margin = "0"),
-                    (s.style.paddingLeft = "20px"),
-                    (s.style.color = "#333"),
-                    (s.style.fontSize = "14px"),
-                    (s.style.lineHeight = "1.75"),
-                    (s.style.textAlign = "left"),
-                    [
-                      { text: "转写准确率在 95% 左右，作为 AI 知识库基本够用" },
-                      { text: "首次转写需要加载模型，第一次会更慢" },
-                      { text: "转写速度和转写效果与本地电脑配置有关" },
-                      {
-                        html: '转写过程中<span style="color: var(--rose); font-weight: 600;">请勿关闭插件侧边栏</span>',
-                      },
-                      { text: "转写耗时可能较长，请耐心等待" },
-                    ].forEach((e) => {
-                      const t = document.createElement("li");
-                      (e.html ? (t.innerHTML = e.html) : (t.textContent = e.text),
-                        (t.style.marginBottom = "6px"),
-                        s.appendChild(t));
-                    }));
-                  const i = document.createElement("div");
-                  ((i.style.display = "flex"),
-                    (i.style.justifyContent = "flex-end"),
-                    (i.style.gap = "12px"),
-                    (i.style.marginTop = "18px"));
+                  s.className = "transcribe-modal-list";
+                  const infoIcon = svgIcon(
+                    "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+                  );
+                  [
+                    { text: "本地 AI 转写，音频不会上传服务器，全程在你的电脑完成" },
+                    { text: "首次转写需下载并加载模型，会慢一些，之后会明显加快" },
+                    { text: "转写速度与准确率取决于本机配置，可在设置里开启“准确率优先”" },
+                    { text: "转写中请保持插件侧边栏开启，关闭会中断任务", warn: true },
+                    { text: "长音频或多文件耗时较久，可随时点“取消转写”停止" },
+                  ].forEach((e) => {
+                    const li = document.createElement("li");
+                    if (e.warn) li.className = "warn";
+                    li.innerHTML = infoIcon + `<span>${e.text}</span>`;
+                    s.appendChild(li);
+                  });
+                  modal.appendChild(s);
                   const r = document.createElement("label");
-                  ((r.style.display = "flex"),
-                    (r.style.alignItems = "center"),
-                    (r.style.gap = "8px"),
-                    (r.style.marginTop = "16px"),
-                    (r.style.color = "#666"),
-                    (r.style.fontSize = "13px"),
-                    (r.style.cursor = "pointer"));
+                  r.className = "transcribe-modal-skip";
                   const a = document.createElement("input");
-                  ((a.type = "checkbox"),
-                    (a.style.width = "14px"),
-                    (a.style.height = "14px"),
-                    (a.style.cursor = "pointer"));
+                  a.type = "checkbox";
                   const l = document.createElement("span");
-                  ((l.textContent = "下次不再提示"), r.appendChild(a), r.appendChild(l));
+                  l.textContent = "下次不再提示";
+                  r.appendChild(a);
+                  r.appendChild(l);
+                  modal.appendChild(r);
+                  const i = document.createElement("div");
+                  i.className = "transcribe-modal-actions";
                   const c = document.createElement("button");
-                  ((c.textContent = "取消"),
-                    (c.style.padding = "10px 18px"),
-                    (c.style.backgroundColor = "#f0f2f5"),
-                    (c.style.color = "#333"),
-                    (c.style.border = "none"),
-                    (c.style.borderRadius = "8px"),
-                    (c.style.cursor = "pointer"),
-                    (c.style.fontWeight = "500"));
+                  c.type = "button";
+                  c.className = "transcribe-modal-btn cancel";
+                  c.textContent = "取消";
                   const u = document.createElement("button");
+                  u.type = "button";
+                  u.className = "transcribe-modal-btn confirm";
+                  u.textContent = "确认转写";
                   function d(n) {
                     (t.parentNode && document.body.removeChild(t), e(n));
                   }
-                  ((u.textContent = "确认转写"),
-                    (u.style.padding = "10px 18px"),
-                    (u.style.background = "linear-gradient(to right, #722ed1, #722ed1)"),
-                    (u.style.color = "white"),
-                    (u.style.border = "none"),
-                    (u.style.borderRadius = "8px"),
-                    (u.style.cursor = "pointer"),
-                    (u.style.fontWeight = "600"),
-                    (u.style.boxShadow = "0 4px 12px rgba(114, 46, 209, 0.25)"),
-                    c.addEventListener("click", () => d({ confirmed: !1, skipFuture: !1 })),
+                  (c.addEventListener("click", () => d({ confirmed: !1, skipFuture: !1 })),
                     u.addEventListener("click", () => d({ confirmed: !0, skipFuture: a.checked })),
                     t.addEventListener("click", (e) => {
                       e.target === t && d({ confirmed: !1, skipFuture: !1 });
                     }),
                     i.appendChild(c),
                     i.appendChild(u),
-                    n.appendChild(o),
-                    n.appendChild(s),
-                    n.appendChild(r),
-                    n.appendChild(i),
-                    t.appendChild(n),
+                    modal.appendChild(i),
+                    t.appendChild(modal),
                     document.body.appendChild(t));
                 }))),
               n.confirmed)
@@ -2160,7 +2126,9 @@ document.addEventListener("DOMContentLoaded", function () {
               N(!0),
               F(!0),
               P(0, "准备转写无字幕视频..."),
-              We(!0));
+              We(!0),
+              // 显示"取消转写"按钮并复位取消信号（由 index.ts initTranscribeCancel 提供）。
+              (typeof window !== "undefined" && window.__SmartExtractCancelUI?.begin?.()));
             try {
               Q(`开始批量转写无字幕视频，共 ${e.length} 个视频...`);
               const t = await (async function () {
@@ -2191,6 +2159,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 s = 0;
               for (let i = 0; i < e.length; i++) {
                 const r = e[i];
+                // 取消检查：用户点"取消转写"后，在处理下一个视频前中断整批。
+                if (isTranscribeCancelRequested()) {
+                  console.log("批量转写已被用户取消，停止后续视频");
+                  break;
+                }
                 Ie(i, e.length);
                 try {
                   const e = await Ne(r, { allowFallbackCid: !1 });
@@ -2266,23 +2239,38 @@ document.addEventListener("DOMContentLoaded", function () {
                   }
                   ((r.subtitleStatus = "转写失败: 转写结果格式不正确"), o++, et());
                 } catch (e) {
+                  // 取消错误：不计入失败，标记当前视频为"已取消"并跳出循环。
+                  if (e && e.__transcribeCancelled) {
+                    ((r.subtitleStatus = "已取消"), et());
+                    console.log("转写已被用户取消，停止后续视频");
+                    break;
+                  }
                   (console.error(`音频转写失败: ${r.title}`, e),
                     (r.subtitleStatus = `转写失败: ${e.message || "未知错误"}`),
                     o++,
                     et());
                 }
               }
-              (Ae(),
-                P(100, "批量转写无字幕视频完成"),
-                n > 0 && 0 === o && 0 === s
-                  ? Q(`批量转写无字幕视频完成，成功 ${n} 个视频`)
-                  : n > 0 || s > 0
-                    ? Q(`批量转写无字幕视频完成，成功 ${n} 个，失败 ${o} 个，跳过 ${s} 个`)
-                    : K(`批量转写无字幕视频失败，共失败 ${o} 个视频`));
+              // 收尾提示：区分"用户取消"与正常完成。
+              if (isTranscribeCancelRequested()) {
+                (Ae(),
+                  P(100, "转写已取消"),
+                  K(`转写已取消：已完成 ${n} 个，剩余未转写`));
+              } else {
+                (Ae(),
+                  P(100, "批量转写无字幕视频完成"),
+                  n > 0 && 0 === o && 0 === s
+                    ? Q(`批量转写无字幕视频完成，成功 ${n} 个视频`)
+                    : n > 0 || s > 0
+                      ? Q(`批量转写无字幕视频完成，成功 ${n} 个，失败 ${o} 个，跳过 ${s} 个`)
+                      : K(`批量转写无字幕视频失败，共失败 ${o} 个视频`));
+              }
             } catch (e) {
               (console.error("音频转写出错:", e), K("转写出错: " + (e.message || "未知错误")));
             } finally {
-              (Ae(),
+              // 转写结束：隐藏取消按钮（复位信号），弹窗保留 2s 展示收尾文案后关闭。
+              (window.__SmartExtractCancelUI?.end?.(),
+                Ae(),
                 We(!1),
                 setTimeout(() => {
                   N(!1);
@@ -3465,6 +3453,21 @@ function formatTranscriptionElapsedTime(e) {
   const t = Math.max(0, Math.round(e / 1e3));
   return `${Math.floor(t / 60)}分${String(t % 60).padStart(2, "0")}秒`;
 }
+// 转写取消信号：由 sidepanel/index.ts 的"取消转写"按钮置位
+//   window.__SmartExtractTranscribeCancel = true
+// 转写链路在"分块之间 / 每个视频 / 每个文件之间"检查该信号并抛出取消错误中断。
+// 注意：单块 Whisper 推理一旦进入 generate() 无法中途停止，故取消在"块之间"生效——
+// 大文件（>24s，走分块）能较快响应；单块小文件需等当前块推理结束。
+function isTranscribeCancelRequested() {
+  return typeof window !== "undefined" && !!window.__SmartExtractTranscribeCancel;
+}
+function throwIfTranscribeCancelled() {
+  if (isTranscribeCancelRequested()) {
+    const e = new Error("转写已取消");
+    e.__transcribeCancelled = !0;
+    throw e;
+  }
+}
 async function transcribeAudioInFrontend(e, t) {
   const n = performance.now();
   try {
@@ -3472,6 +3475,8 @@ async function transcribeAudioInFrontend(e, t) {
       await initFrontendWhisper(t),
       console.timeEnd("⏱️ 模型加载"),
       t && t(40, "模型加载完成，开始转写..."));
+    // 模型加载后、开始转写前检查取消（模型加载可能耗时较久）。
+    throwIfTranscribeCancelled();
     const o = audioBufferTo16kHzMono(e),
       s = o.length / 16e3;
     console.log("转换后音频样本数:", o.length, "时长:", s.toFixed(1), "秒");
@@ -3499,6 +3504,9 @@ async function transcribeAudioInFrontend(e, t) {
     console.log("音频分块处理:", m, "块, 每块", i, "秒, 重叠", r, "秒");
     let h = performance.now();
     for (let e = 0; e < m; e++) {
+      // 取消检查：单块 Whisper 推理无法中途停止，但块与块之间可以停。
+      // 若用户已请求取消，这里抛出取消错误，中断剩余分块。
+      throwIfTranscribeCancelled();
       const n = performance.now();
       (console.log(`[块${e + 1}] ⏱ 块间等待: ${(n - h).toFixed(0)} ms`),
         console.time(`[块${e + 1}] 🔵 整块总耗时`));
